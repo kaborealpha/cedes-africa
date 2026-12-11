@@ -1,0 +1,17 @@
+{% load static %}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion — CEDES Africa</title><link rel="icon" href="{% static 'img/icone.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/espace.css' %}"></head>
+<body><div class="connexion"><div class="boite">
+  <img src="{% static 'img/logo-cedes-africa.png' %}" alt="CEDES Africa">
+  <h1>Espace administration</h1>
+  <form method="post">{% csrf_token %}
+    {% if form.errors %}<div class="champ"><div class="erreur">Identifiant ou mot de passe incorrect.</div></div>{% endif %}
+    <div class="champ"><label for="id_username">Identifiant</label><input type="text" name="username" id="id_username" autofocus required></div>
+    <div class="champ"><label for="id_password">Mot de passe</label><input type="password" name="password" id="id_password" required></div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary" type="submit">Se connecter</button>
+  </form>
+  <p class="petit muted" style="text-align:center;margin:18px 0 0"><a href="{% url 'public:accueil' %}">← Retour au site</a></p>
+</div></div></body></html>

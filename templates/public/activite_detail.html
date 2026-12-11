@@ -1,0 +1,92 @@
+{% extends "base.html" %}{% load cedes %}
+{% block titre %}{{ activite.titre }} | CEDES Africa{% endblock %}
+{% block description %}{{ activite.resume }}{% endblock %}
+{% block contenu %}
+<section class="page-head"><div class="wrap">
+  <div class="fil"><a href="{% url 'public:accueil' %}">Accueil</a> / <a href="{% url 'public:activites' %}">Formations &amp; événements</a> / {{ activite.get_type_display }}</div>
+  <p class="type-ligne">{{ activite.get_type_display }}</p>
+  <h1>{{ activite.titre }}</h1>
+  <p>{{ activite.resume }}</p>
+</div></section>
+
+<section class="section"><div class="wrap activite-grille">
+  <div>
+    {% if activite.image %}<img class="visuel" src="{{ activite.image.url }}" alt="Visuel : {{ activite.titre }}">{% endif %}
+    <h2>Présentation</h2>
+    {% for p in activite.paragraphes %}<p>{{ p }}</p>{% endfor %}
+
+    {% if activite.objectifs_liste %}
+    <h2>Objectifs</h2>
+    <ul class="liste-check">{% for o in activite.objectifs_liste %}<li>{% icone "check" %}<span>{{ o }}</span></li>{% endfor %}</ul>
+    {% endif %}
+
+    {% if activite.programme_liste %}
+    <h2>Programme</h2>
+    <ol class="programme">{% for m in activite.programme_liste %}<li><span class="mod-n">Module {{ forloop.counter }}</span><div><strong>{{ m.titre }}</strong>{% if m.detail %}<span>{{ m.detail }}</span>{% endif %}</div></li>{% endfor %}</ol>
+    {% endif %}
+
+    {% if activite.public_liste %}
+    <h2>Public concerné</h2>
+    <ul class="liste-check">{% for p in activite.public_liste %}<li>{% icone "check" %}<span>{{ p }}</span></li>{% endfor %}</ul>
+    {% if activite.prerequis %}<p><strong>Prérequis :</strong> {{ activite.prerequis }}</p>{% endif %}
+    {% endif %}
+
+    {% if activite.formateur %}
+    <h2>Intervenant</h2>
+    <div class="intervenant"><div class="avatar">{% icone "user" %}</div><div><strong>{{ activite.formateur }}</strong><span>{{ activite.formateur_titre }}</span></div></div>
+    {% endif %}
+
+    <h2 id="inscription">Inscription</h2>
+    {% if activite.inscriptions_ouvertes %}
+      <p style="color:var(--muted)">Remplissez le formulaire ci-dessous. Vous recevrez un e-mail avec votre référence d'inscription, puis notre équipe vous contactera pour confirmer votre place.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alerte-form">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <div class="form-grille">
+          {% for f in form %}{% if f.name != 'consentement' and f.name != 'accepte_communications' %}
+          <div class="champ{% if f.name == 'message' %} plein{% endif %}">
+            <label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span class="requis">*</span>{% endif %}</label>
+            {{ f }}
+            {% for e in f.errors %}<div class="erreur">{{ e }}</div>{% endfor %}
+          </div>
+          {% endif %}{% endfor %}
+          <div class="plein">
+            <label class="case" style="margin-bottom:10px">{{ form.accepte_communications }} <span>{{ form.accepte_communications.label }}</span></label>
+            <label class="case">{{ form.consentement }} <span>{{ form.consentement.label }}</span></label>
+            {% for e in form.consentement.errors %}<div class="champ"><div class="erreur">Merci de cocher cette case pour valider l'inscription.</div></div>{% endfor %}
+          </div>
+          <div class="plein"><button class="btn btn-blue" type="submit">Envoyer mon inscription</button></div>
+        </div>
+      </form>
+    {% else %}
+      <div class="vide" style="text-align:left">{{ activite.motif_fermeture }}{% if parametres.telephone %} Téléphone : {{ parametres.telephone }}.{% endif %}</div>
+    {% endif %}
+  </div>
+
+  <aside class="encart">
+    <div class="encart-tete">
+      <h3 style="margin:0">Informations pratiques</h3>
+    </div>
+    <div class="encart-corps">
+      <ul class="infos">
+        <li>{% icone "calendar" %}<span><small>Dates</small>{{ activite|periode }}</span></li>
+        {% if activite.horaire %}<li>{% icone "clock" %}<span><small>Horaire</small>{{ activite.horaire }}</span></li>{% endif %}
+        <li>{% icone "timer" %}<span><small>Durée</small>{{ activite.nb_jours }} jour{{ activite.nb_jours|pluralize }}</span></li>
+        <li>{% if activite.modalite == "en_ligne" %}{% icone "video" %}{% else %}{% icone "map-pin" %}{% endif %}<span><small>Modalité</small>{{ activite.get_modalite_display }}{% if activite.lieu %}, {{ activite.lieu }}{% endif %}</span></li>
+        {% if activite.date_limite %}<li>{% icone "calendar-check" %}<span><small>Inscription jusqu'au</small>{{ activite.date_limite|date:"j F Y" }}</span></li>{% endif %}
+        {% if activite.tarif is not None %}<li>{% icone "banknote" %}<span><small>Tarif</small>{{ activite.tarif|fcfa }}</span></li>{% endif %}
+      </ul>
+      {% if activite.places %}
+        <div style="font-size:14.5px;color:var(--muted)">{{ activite.places_restantes }} place{{ activite.places_restantes|pluralize }} disponible{{ activite.places_restantes|pluralize }} sur {{ activite.places }}</div>
+        <div class="jauge"><span style="width:{{ activite.taux_remplissage }}%"></span></div>
+      {% endif %}
+      {% if activite.inscriptions_ouvertes %}
+        <a class="btn btn-blue" style="width:100%;text-align:center;margin-top:18px" href="#inscription">S'inscrire</a>
+      {% else %}
+        <span class="pastille ferme" style="margin-top:16px">Inscriptions closes</span>
+      {% endif %}
+      {% if parametres.whatsapp %}<p class="aide-wa">{% icone "message" "ic ic-s" %} Une question ? <a href="https://wa.me/{{ parametres.whatsapp }}?text={{ 'Bonjour, je souhaite des informations sur : '|urlencode }}{{ activite.titre|urlencode }}" rel="noopener">Écrivez-nous sur WhatsApp</a></p>{% endif %}
+    </div>
+  </aside>
+</div></section>
+{% endblock %}

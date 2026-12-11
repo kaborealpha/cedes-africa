@@ -1,0 +1,9 @@
+<div class="champ{% if plein %} plein{% endif %}{% if f.field.widget.input_type == 'checkbox' %} case{% endif %}">
+  {% if f.field.widget.input_type == 'checkbox' %}
+    <label>{{ f }} {{ f.label }}</label>
+  {% else %}
+    <label for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} *{% endif %}</label>{{ f }}
+  {% endif %}
+  {% if f.help_text %}<div class="aide">{{ f.help_text }}</div>{% endif %}
+  {% for e in f.errors %}<div class="erreur">{{ e }}</div>{% endfor %}
+</div>

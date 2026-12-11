@@ -1,0 +1,38 @@
+{% extends "espace/base.html" %}{% block titre %}Contacts{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Contacts</h1><p>Personnes ayant accepté de recevoir vos annonces. Les inscrits qui cochent la case d'acceptation sont ajoutés automatiquement.</p></div>
+  <div class="actions">
+    <a class="btn" href="{% url 'espace:contacts_export' %}">Exporter</a>
+    <a class="btn" href="{% url 'espace:contacts_import' %}">Importer un fichier</a>
+    <a class="btn btn-primary" href="{% url 'espace:contact_nouveau' %}">+ Ajouter</a>
+  </div>
+</div>
+<div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+  <div class="kpi"><small>Contacts enregistrés</small><strong>{{ total }}</strong></div>
+  <div class="kpi"><small>Joignables par e-mail</small><strong>{{ nb_email }}</strong></div>
+  <div class="kpi"><small>Joignables par WhatsApp</small><strong>{{ nb_wa }}</strong></div>
+</div>
+<form class="recherche" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Nom, e-mail, téléphone, structure">
+  <select name="filtre"><option value="">Tous</option><option value="abonnes" {% if filtre == 'abonnes' %}selected{% endif %}>Abonnés</option><option value="desabonnes" {% if filtre == 'desabonnes' %}selected{% endif %}>Désabonnés</option></select>
+  <button class="btn">Filtrer</button>
+</form>
+<div class="table table-scroll">
+  {% if contacts %}
+  <table>
+    <tr><th>Nom</th><th>E-mail</th><th>Téléphone</th><th>Canaux</th><th>Origine</th><th></th></tr>
+    {% for c in contacts %}
+    <tr {% if c.desabonne %}style="opacity:.55"{% endif %}>
+      <td><strong>{{ c.nom_complet|default:"—" }}</strong><div class="petit muted">{{ c.organisation }}</div></td>
+      <td>{{ c.email|default:"—" }}</td>
+      <td>{{ c.telephone|default:"—" }}</td>
+      <td>{% if c.desabonne %}<span class="statut s-annulee">Désabonné</span>{% else %}{% if c.accepte_email and c.email %}<span class="statut s-confirmee">E-mail</span> {% endif %}{% if c.accepte_whatsapp and c.telephone %}<span class="statut s-confirmee">WhatsApp</span>{% endif %}{% endif %}</td>
+      <td class="petit muted">{{ c.get_source_display }}</td>
+      <td><a class="btn btn-sm" href="{% url 'espace:contact_modifier' c.pk %}">Modifier</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="vide">Aucun contact. Importez votre fichier de participants ou ajoutez des contacts un par un.</div>{% endif %}
+</div>
+{% endblock %}

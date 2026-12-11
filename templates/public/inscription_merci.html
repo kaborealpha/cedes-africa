@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load cedes %}
+{% block titre %}Inscription enregistrée | CEDES Africa{% endblock %}
+{% block contenu %}
+<section class="section"><div class="wrap" style="max-width:760px">
+  <span class="ic-boite ic-succes">{% icone "check" %}</span>
+  <h1>Merci {{ inscription.prenom }}, votre demande a bien été reçue.</h1>
+  <p class="lead">Un e-mail récapitulatif a été envoyé à <strong>{{ inscription.email }}</strong>. Notre équipe vous contactera pour confirmer votre place{% if activite.tarif %} et vous indiquer les modalités de paiement{% endif %}.</p>
+  <ul class="meta" style="margin:34px 0">
+    <li><span>Référence</span><span>{{ inscription.reference }}</span></li>
+    <li><span>Activité</span><span>{{ activite.titre }}</span></li>
+    <li><span>Dates</span><span>{{ activite|periode }}</span></li>
+    {% if activite.horaire %}<li><span>Horaire</span><span>{{ activite.horaire }}</span></li>{% endif %}
+    <li><span>Modalité</span><span>{{ activite.get_modalite_display }}{% if activite.lieu %} · {{ activite.lieu }}{% endif %}</span></li>
+  </ul>
+  <p>Conservez votre référence : elle vous sera demandée pour toute correspondance.</p>
+  <div class="hero-actions" style="margin-top:28px">
+    <a class="btn btn-primary" href="{% url 'public:activites' %}">Voir les autres activités</a>
+    <a class="btn btn-ghost" href="{% url 'public:accueil' %}">Retour à l'accueil</a>
+  </div>
+</div></section>
+{% endblock %}

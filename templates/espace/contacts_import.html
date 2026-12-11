@@ -1,0 +1,10 @@
+{% extends "espace/base.html" %}{% block titre %}Importer des contacts{% endblock %}
+{% block contenu %}
+<div class="entete"><div><div class="fil"><a href="{% url 'espace:contacts' %}">Contacts</a></div><h1>Importer des contacts</h1>
+<p>Depuis Excel : Fichier › Enregistrer sous › « CSV UTF-8 (délimité par des virgules) ». Les contacts déjà présents (même e-mail ou même numéro) sont mis à jour.</p></div></div>
+<form method="post" enctype="multipart/form-data" class="form-section" style="max-width:720px" novalidate>{% csrf_token %}
+  <div class="champs" style="grid-template-columns:1fr">{% for f in form %}{% include "espace/_champ.html" %}{% endfor %}</div>
+  <p class="petit muted" style="margin:14px 0 0">Exemple d'en-tête : <code>prenom;nom;email;telephone;organisation</code></p>
+  <div style="margin-top:18px"><button class="btn btn-primary">Importer</button></div>
+</form>
+{% endblock %}

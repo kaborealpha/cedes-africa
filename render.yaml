@@ -1,0 +1,44 @@
+# Déploiement Render (Blueprint) — les valeurs « sync: false » sont à saisir dans le tableau de bord Render.
+services:
+  - type: web
+    name: cedes-africa
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn cedes.wsgi --workers 2 --threads 4 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL          # Supabase > Connect > Session pooler
+        sync: false
+      - key: SUPABASE_URL          # https://<projet>.supabase.co
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: media
+      - key: SUPABASE_S3_REGION
+        sync: false
+      - key: SUPABASE_S3_KEY_ID
+        sync: false
+      - key: SUPABASE_S3_SECRET
+        sync: false
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: kaborealphonse75@gmail.com
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      - key: EMAIL_HOST
+        value: smtp.gmail.com
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_HOST_USER
+        value: kaborealphonse75@gmail.com
+      - key: EMAIL_HOST_PASSWORD   # mot de passe d'application Gmail
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: CEDES Africa <kaborealphonse75@gmail.com>

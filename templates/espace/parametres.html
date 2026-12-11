@@ -1,0 +1,8 @@
+{% extends "espace/base.html" %}{% block titre %}Coordonnées du site{% endblock %}
+{% block contenu %}
+<div class="entete"><div><h1>Coordonnées du site</h1><p>Affichées dans l'en-tête, le pied de page, la page Contact et les e-mails.</p></div></div>
+<form method="post" novalidate>{% csrf_token %}
+  <div class="form-section"><div class="champs">{% for f in form %}{% include "espace/_champ.html" %}{% endfor %}</div></div>
+  <div class="barre-actions"><button class="btn btn-primary">Enregistrer</button></div>
+</form>
+{% endblock %}

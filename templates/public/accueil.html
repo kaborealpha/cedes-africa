@@ -1,0 +1,104 @@
+{% extends "base.html" %}{% load cedes %}
+{% block contenu %}
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Des données fiables pour éclairer les décisions publiques et privées</h1>
+      <p class="lead">CEDES Africa accompagne les institutions publiques, les partenaires au développement, les ONG et les entreprises dans la production, l'analyse et l'usage des données : enquêtes, suivi-évaluation, data science et systèmes d'information.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{% url 'public:expertises' %}">Découvrir nos expertises</a>
+        <a class="btn btn-ghost" href="{% url 'public:contact' %}">Parler d'un projet</a>
+      </div>
+    </div>
+
+    {% if vedette %}
+    <aside class="prochaine">
+      <div class="prochaine-top">{% icone "calendar-check" %} Prochaine session de {{ vedette.get_type_display|lower }}</div>
+      <div class="prochaine-body">
+        <h3><a href="{{ vedette.get_absolute_url }}">{{ vedette.titre }}</a></h3>
+        <p>{{ vedette.resume }}</p>
+        <ul class="infos">
+          <li>{% icone "calendar" %}<span>{{ vedette|periode }}</span></li>
+          {% if vedette.horaire %}<li>{% icone "clock" %}<span>{{ vedette.horaire }}</span></li>{% endif %}
+          <li>{% if vedette.modalite == 'en_ligne' %}{% icone "video" %}{% else %}{% icone "map-pin" %}{% endif %}<span>{{ vedette.get_modalite_display|truncatewords:3 }}{% if vedette.lieu %}, {{ vedette.lieu }}{% endif %}</span></li>
+          {% if vedette.places_restantes is not None %}<li>{% icone "users" %}<span>{{ vedette.places_restantes }} places restantes sur {{ vedette.places }}</span></li>{% endif %}
+        </ul>
+        {% if vedette.inscriptions_ouvertes %}
+        <a class="btn btn-blue btn-bloc" href="{{ vedette.get_absolute_url }}#inscription">S'inscrire</a>
+        {% else %}
+        <a class="btn btn-ghost btn-bloc" href="{{ vedette.get_absolute_url }}">Voir le détail</a>
+        {% endif %}
+      </div>
+    </aside>
+    {% else %}
+    <aside class="prochaine">
+      <div class="prochaine-top">{% icone "graduation" %} Nos formations</div>
+      <div class="prochaine-body">
+        <h3>Renforcer les compétences de vos équipes</h3>
+        <p>Excel avancé, Power BI, SPSS, Stata, R, Python, collecte mobile, suivi-évaluation : nous organisons des sessions ouvertes et des formations sur mesure.</p>
+        <a class="lien-fleche" href="{% url 'public:contact' %}">Demander une formation</a>
+      </div>
+    </aside>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="piliers">
+      <div class="pilier"><span class="ic-boite">{% icone "search" %}</span><h3>Recherche appliquée</h3><p>Enquêtes, études et évaluations conçues avec rigueur méthodologique pour produire une information utile et vérifiable.</p></div>
+      <div class="pilier"><span class="ic-boite">{% icone "briefcase" %}</span><h3>Conseil stratégique</h3><p>Lecture des résultats, recommandations opérationnelles et appui à la décision pour les directions et les équipes projet.</p></div>
+      <div class="pilier"><span class="ic-boite">{% icone "monitor" %}</span><h3>Solutions numériques</h3><p>Bases de données, plateformes de suivi et tableaux de bord qui rendent les données accessibles au quotidien.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-paper">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Nos domaines d'intervention</h2>
+      <a class="lien-fleche" href="{% url 'public:expertises' %}">Toutes nos expertises</a>
+    </div>
+    <div class="domaines">
+      {% for e in expertises %}
+      <a class="domaine" href="{% url 'public:expertises' %}#{{ e.slug }}">
+        <span class="ic-boite">{% icone e.icone %}</span>
+        <h3>{{ e.titre }}</h3>
+        <p>{{ e.court }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2>Notre démarche</h2></div>
+    <div class="demarche">
+      <div class="etape"><span class="ic-rond">{% icone "target" %}</span><h3>Cadrage</h3><p>Clarifier les questions, les indicateurs attendus et les contraintes du commanditaire.</p></div>
+      <div class="etape"><span class="ic-rond">{% icone "clipboard-list" %}</span><h3>Collecte</h3><p>Concevoir les outils, former les équipes et contrôler la qualité des données sur le terrain.</p></div>
+      <div class="etape"><span class="ic-rond">{% icone "trending-up" %}</span><h3>Analyse</h3><p>Traiter, modéliser et interpréter les données avec des méthodes adaptées et documentées.</p></div>
+      <div class="etape"><span class="ic-rond">{% icone "presentation" %}</span><h3>Restitution</h3><p>Présenter des résultats lisibles, des recommandations concrètes et des outils de suivi.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if prochaines %}
+<section class="section section-paper">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Formations et événements à venir</h2>
+      <a class="lien-fleche" href="{% url 'public:activites' %}">Tout l'agenda</a>
+    </div>
+    <div class="cartes">{% for a in prochaines %}{% include "public/_carte.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<section class="appel">
+  <div class="wrap">
+    <div><h2>Vous préparez une étude, une évaluation ou un système de suivi ?</h2><p>Décrivez-nous votre besoin. Nous vous répondons avec une proposition de démarche et un calendrier.</p></div>
+    <a class="btn btn-light" href="{% url 'public:contact' %}">Nous contacter</a>
+  </div>
+</section>
+{% endblock %}

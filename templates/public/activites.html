@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titre %}Formations et événements | CEDES Africa{% endblock %}
+{% block contenu %}
+<section class="page-head"><div class="wrap">
+  <div class="fil"><a href="{% url 'public:accueil' %}">Accueil</a> / Formations &amp; événements</div>
+  <h1>Formations et événements</h1>
+  <p>Sessions de formation, ateliers et webinaires ouverts aux professionnels, aux étudiants et aux organisations. L'inscription se fait en ligne.</p>
+</div></section>
+<section class="section"><div class="wrap">
+  <nav class="filtres">
+    <a href="{% url 'public:activites' %}" {% if not type_choisi %}class="actif"{% endif %}>Tout</a>
+    {% for val, lib in types %}<a href="?type={{ val }}" {% if type_choisi == val %}class="actif"{% endif %}>{{ lib }}s</a>{% endfor %}
+  </nav>
+  <h2 style="font-size:1.5rem;margin-bottom:24px">À venir</h2>
+  {% if a_venir %}
+  <div class="cartes">{% for a in a_venir %}{% include "public/_carte.html" %}{% endfor %}</div>
+  {% else %}
+  <div class="vide">Aucune session programmée pour le moment dans cette catégorie.<br><a href="{% url 'public:contact' %}">Signalez-nous votre intérêt</a> : nous vous préviendrons à l'ouverture des prochaines inscriptions.</div>
+  {% endif %}
+
+  {% if passees %}
+  <h2 style="font-size:1.5rem;margin:70px 0 24px">Sessions passées</h2>
+  <div class="cartes">{% for a in passees %}{% include "public/_carte.html" %}{% endfor %}</div>
+  {% endif %}
+</div></section>
+{% endblock %}

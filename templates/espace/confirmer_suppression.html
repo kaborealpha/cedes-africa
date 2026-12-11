@@ -1,0 +1,12 @@
+{% extends "espace/base.html" %}{% block titre %}Supprimer{% endblock %}
+{% block contenu %}
+<div class="form-section" style="max-width:620px">
+  <h2>Supprimer « {{ activite.titre }} » ?</h2>
+  <p>Cette action est définitive. {% with n=activite.inscriptions.count %}{% if n %}<strong>{{ n }} inscription{{ n|pluralize }}</strong> associée{{ n|pluralize }} {{ n|pluralize:"sera,seront" }} également supprimée{{ n|pluralize }}.{% endif %}{% endwith %}
+  Pour retirer l'activité du site sans perdre les données, passez plutôt son statut à « Annulé » ou « Brouillon ».</p>
+  <form method="post" class="actions">{% csrf_token %}
+    <a class="btn" href="{% url 'espace:activite' activite.pk %}">Annuler</a>
+    <button class="btn btn-primary" style="background:#B42318;border-color:#B42318">Supprimer définitivement</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "espace/base.html" %}{% block titre %}{% if activite %}Modifier{% else %}Planifier{% endif %} une activité{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="fil"><a href="{% url 'espace:activites' %}">Activités</a>{% if activite %} / <a href="{% url 'espace:activite' activite.pk %}">{{ activite.titre }}</a>{% endif %}</div>
+  <h1>{% if activite %}Modifier l'activité{% else %}Planifier une activité{% endif %}</h1></div>
+  {% if activite %}<div class="actions">
+    <form class="inline-form" method="post" action="{% url 'espace:activite_dupliquer' activite.pk %}">{% csrf_token %}<button class="btn">Dupliquer</button></form>
+    <a class="btn btn-danger" href="{% url 'espace:activite_supprimer' activite.pk %}">Supprimer</a></div>{% endif %}
+</div>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="flash" style="background:#FEF3F2;border-color:#FECDCA;color:#7A271A">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="form-section">
+    <h2>Informations générales</h2><p>Ce qui apparaît dans la liste des activités du site.</p>
+    <div class="champs">
+      {% include "espace/_champ.html" with f=form.titre plein=1 %}
+      {% include "espace/_champ.html" with f=form.type %}
+      {% include "espace/_champ.html" with f=form.slug %}
+      {% include "espace/_champ.html" with f=form.resume plein=1 %}
+    </div>
+  </div>
+  <div class="form-section">
+    <h2>Dates et organisation</h2><p>Planification de la session.</p>
+    <div class="champs trois">
+      {% include "espace/_champ.html" with f=form.date_debut %}
+      {% include "espace/_champ.html" with f=form.date_fin %}
+      {% include "espace/_champ.html" with f=form.horaire %}
+      {% include "espace/_champ.html" with f=form.modalite %}
+      {% include "espace/_champ.html" with f=form.lieu %}
+      {% include "espace/_champ.html" with f=form.tarif %}
+      {% include "espace/_champ.html" with f=form.formateur %}
+      {% include "espace/_champ.html" with f=form.formateur_titre %}
+    </div>
+  </div>
+  <div class="form-section">
+    <h2>Contenu</h2><p>Détail affiché sur la page de l'activité.</p>
+    <div class="champs">
+      {% include "espace/_champ.html" with f=form.description plein=1 %}
+      {% include "espace/_champ.html" with f=form.objectifs %}
+      {% include "espace/_champ.html" with f=form.public_cible %}
+      {% include "espace/_champ.html" with f=form.programme plein=1 %}
+      {% include "espace/_champ.html" with f=form.prerequis plein=1 %}
+      {% include "espace/_champ.html" with f=form.image plein=1 %}
+    </div>
+  </div>
+  <div class="form-section">
+    <h2>Inscriptions et publication</h2><p>Une activité en brouillon n'est pas visible sur le site.</p>
+    <div class="champs trois">
+      {% include "espace/_champ.html" with f=form.places %}
+      {% include "espace/_champ.html" with f=form.date_limite %}
+      {% include "espace/_champ.html" with f=form.statut %}
+      {% include "espace/_champ.html" with f=form.inscriptions_actives %}
+      {% include "espace/_champ.html" with f=form.mise_en_avant %}
+    </div>
+  </div>
+  <div class="barre-actions">
+    <a class="btn" href="{% if activite %}{% url 'espace:activite' activite.pk %}{% else %}{% url 'espace:activites' %}{% endif %}">Annuler</a>
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+  </div>
+</form>
+{% endblock %}

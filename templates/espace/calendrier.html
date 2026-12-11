@@ -1,0 +1,36 @@
+{% extends "espace/base.html" %}{% load cedes %}{% block titre %}Calendrier{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>{{ titre_mois }}</h1><p>Cliquez sur un jour pour y planifier une activité.</p></div>
+  <div class="actions">
+    <a class="btn" href="?a={{ prec.year }}&m={{ prec.month }}">← Mois précédent</a>
+    <a class="btn" href="{% url 'espace:calendrier' %}">Aujourd'hui</a>
+    <a class="btn" href="?a={{ suiv.year }}&m={{ suiv.month }}">Mois suivant →</a>
+    <a class="btn btn-primary" href="{% url 'espace:activite_nouvelle' %}">+ Planifier</a>
+  </div>
+</div>
+<div class="cal">
+  <div class="cal-tete">{% for j in jours %}<div>{{ j }}</div>{% endfor %}</div>
+  {% for sem in grille %}
+  <div class="cal-sem">
+    {% for c in sem %}
+    <div class="cal-jour{% if c.hors_mois %} hors{% endif %}{% if c.aujourdhui %} auj{% endif %}">
+      <span class="n">{{ c.jour.day }}</span>
+      <a class="ajout" href="{% url 'espace:activite_nouvelle' %}?date={{ c.jour|date:'Y-m-d' }}" title="Planifier ce jour">+</a>
+      {% for a in c.activites %}<a class="cal-ev{% if a.statut == 'brouillon' %} brouillon{% endif %}" href="{% url 'espace:activite' a.pk %}" title="{{ a.titre }}">{{ a.titre }}</a>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+<div class="legende"><span>Publiée</span><span class="b">Brouillon</span></div>
+
+{% if liste %}
+<div class="table" style="margin-top:24px">
+  <div style="padding:16px 18px 0"><h2>Activités de la période</h2></div>
+  <table><tr><th>Dates</th><th>Activité</th><th>Modalité</th><th>Statut</th></tr>
+  {% for a in liste %}<tr><td>{{ a|periode }}</td><td><a href="{% url 'espace:activite' a.pk %}">{{ a.titre }}</a></td><td>{{ a.get_modalite_display|truncatewords:2 }}</td><td><span class="statut s-{{ a.statut }}">{{ a.get_statut_display|truncatewords:1 }}</span></td></tr>{% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

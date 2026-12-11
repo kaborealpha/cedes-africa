@@ -1,0 +1,25 @@
+{% extends "espace/base.html" %}{% block titre %}Campagnes{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Campagnes</h1><p>Annonces envoyées en masse par e-mail ou WhatsApp.</p></div>
+  <a class="btn btn-primary" href="{% url 'espace:campagne_nouvelle' %}">+ Nouvelle campagne</a>
+</div>
+{% if not wa_api %}<div class="panneau petit" style="margin-bottom:18px">WhatsApp fonctionne actuellement en <strong>envoi assisté</strong> : le site prépare chaque message personnalisé et vous l'envoyez d'un clic depuis WhatsApp. L'envoi entièrement automatique s'active avec l'API officielle WhatsApp Business (voir le fichier README).</div>{% endif %}
+<div class="table table-scroll">
+  {% if campagnes %}
+  <table>
+    <tr><th>Campagne</th><th>Canal</th><th>Destinataires</th><th>Statut</th><th>Créée le</th><th></th></tr>
+    {% for c in campagnes %}{% with n=c.compte %}
+    <tr>
+      <td><a href="{% url 'espace:campagne' c.pk %}"><strong>{{ c.titre }}</strong></a>{% if c.activite %}<div class="petit muted">{{ c.activite.titre|truncatechars:50 }}</div>{% endif %}</td>
+      <td>{{ c.get_canal_display }}</td>
+      <td>{% if n.total %}{{ n.envoye }} envoyé{{ n.envoye|pluralize }} sur {{ n.total }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td><span class="statut {% if c.statut == 'terminee' %}s-confirmee{% elif c.statut == 'brouillon' %}s-annulee{% else %}s-en_attente{% endif %}">{{ c.get_statut_display }}</span></td>
+      <td class="petit">{{ c.cree_le|date:"d/m/Y" }}</td>
+      <td><a class="btn btn-sm" href="{% url 'espace:campagne' c.pk %}">Ouvrir</a></td>
+    </tr>
+    {% endwith %}{% endfor %}
+  </table>
+  {% else %}<div class="vide">Aucune campagne. Depuis la fiche d'une activité, le bouton « Annoncer » prépare une campagne pré-remplie.</div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% load static cedes %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titre %}CEDES Africa | Recherche appliquée, conseil et solutions numériques{% endblock %}</title>
+<meta name="description" content="{% block description %}CEDES Africa accompagne les institutions, les ONG et les entreprises en statistiques, suivi-évaluation, data science, intelligence artificielle et systèmes d'information.{% endblock %}">
+<link rel="icon" href="{% static 'img/icone.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <div>{% if parametres.telephone %}<span>{% icone "phone" "ic ic-s" %}{{ parametres.telephone }}</span>{% endif %}{% if parametres.email %}<span>{% icone "mail" "ic ic-s" %}<a href="mailto:{{ parametres.email }}">{{ parametres.email }}</a></span>{% endif %}</div>
+    <div>{% if parametres.adresse %}<span>{% icone "map-pin" "ic ic-s" %}{{ parametres.adresse }}</span>{% endif %}</div>
+  </div>
+</div>
+{% with u=request.resolver_match.url_name %}
+<header class="header">
+  <div class="wrap">
+    <a class="brand" href="{% url 'public:accueil' %}"><img src="{% static 'img/logo-cedes-africa.png' %}" alt="CEDES Africa, Center for Data, Evaluation and Digital Systems" width="193" height="58"></a>
+    <button class="burger" aria-label="Menu" onclick="document.querySelector('.nav').classList.toggle('ouvert')"><span></span><span></span><span></span></button>
+    <nav class="nav">
+      <a href="{% url 'public:accueil' %}" {% if u == 'accueil' %}class="actif"{% endif %}>Accueil</a>
+      <a href="{% url 'public:cabinet' %}" {% if u == 'cabinet' %}class="actif"{% endif %}>Le cabinet</a>
+      <a href="{% url 'public:expertises' %}" {% if u == 'expertises' %}class="actif"{% endif %}>Expertises</a>
+      <a href="{% url 'public:activites' %}" {% if u == 'activites' or u == 'activite' %}class="actif"{% endif %}>Formations &amp; événements</a>
+      <a href="{% url 'public:contact' %}" {% if u == 'contact' %}class="actif"{% endif %}>Contact</a>
+      <a class="btn btn-primary" href="{% url 'public:activites' %}?type=formation">S'inscrire à une formation</a>
+    </nav>
+  </div>
+</header>
+{% endwith %}
+<main>{% block contenu %}{% endblock %}</main>
+<footer class="footer">
+  <div class="wrap">
+    <div>
+      <a class="footer-logo" href="{% url 'public:accueil' %}"><img src="{% static 'img/logo-cedes-africa.png' %}" alt="CEDES Africa"></a>
+      <p>Cabinet de recherche appliquée, de conseil stratégique et de solutions numériques au service de la décision publique et privée.</p>
+    </div>
+    <div>
+      <h4>Le site</h4>
+      <ul>
+        <li><a href="{% url 'public:cabinet' %}">Le cabinet</a></li>
+        <li><a href="{% url 'public:expertises' %}">Expertises</a></li>
+        <li><a href="{% url 'public:activites' %}">Formations &amp; événements</a></li>
+        <li><a href="{% url 'public:contact' %}">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Domaines</h4>
+      <ul>
+        <li>Statistiques et enquêtes</li><li>Suivi-évaluation</li><li>Data science et IA</li><li>Systèmes d'information</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Nous joindre</h4>
+      <ul>
+        {% if parametres.telephone %}<li class="avec-ic">{% icone "phone" "ic ic-s" %}<span>{{ parametres.telephone }}{% if parametres.telephone_2 %}<br>{{ parametres.telephone_2 }}{% endif %}</span></li>{% endif %}
+        {% if parametres.email %}<li class="avec-ic">{% icone "mail" "ic ic-s" %}<a href="mailto:{{ parametres.email }}">{{ parametres.email }}</a></li>{% endif %}
+        {% if parametres.adresse %}<li class="avec-ic">{% icone "map-pin" "ic ic-s" %}<span>{{ parametres.adresse }}</span></li>{% endif %}
+        {% if parametres.whatsapp %}<li class="avec-ic">{% icone "message" "ic ic-s" %}<a href="https://wa.me/{{ parametres.whatsapp }}" rel="noopener">Écrire sur WhatsApp</a></li>{% endif %}
+        {% if parametres.linkedin %}<li><a href="{{ parametres.linkedin }}" rel="noopener">LinkedIn</a></li>{% endif %}
+        {% if parametres.facebook %}<li><a href="{{ parametres.facebook }}" rel="noopener">Facebook</a></li>{% endif %}
+      </ul>
+    </div>
+    <div class="footer-bas">
+      <span>© {{ annee }} CEDES Africa · Center for Data, Evaluation and Digital Systems</span>
+      <a href="{% url 'espace:tableau' %}">Espace administration</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

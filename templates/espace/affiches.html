@@ -1,0 +1,19 @@
+{% extends "espace/base.html" %}{% load cedes %}{% block titre %}Affiches{% endblock %}
+{% block contenu %}
+<div class="entete"><div><h1>Affiches</h1><p>Générez une affiche publicitaire à partir des informations d'une activité, puis téléchargez-la en PNG.</p></div></div>
+<div class="table table-scroll">
+  {% if activites %}
+  <table>
+    <tr><th>Activité</th><th>Dates</th><th>Visuel actuel</th><th></th></tr>
+    {% for a in activites %}
+    <tr>
+      <td><strong>{{ a.titre }}</strong><div class="petit muted">{{ a.get_type_display }} · {{ a.get_statut_display|truncatewords:1 }}</div></td>
+      <td>{{ a|periode }}</td>
+      <td>{% if a.image %}<img src="{{ a.image.url }}" alt="" style="height:44px;border-radius:4px;border:1px solid var(--line)">{% else %}<span class="muted petit">Aucun</span>{% endif %}</td>
+      <td><a class="btn btn-sm btn-primary" href="{% url 'espace:affiche' a.pk %}">Créer l'affiche</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="vide">Planifiez d'abord une activité.</div>{% endif %}
+</div>
+{% endblock %}

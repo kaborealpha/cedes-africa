@@ -1,0 +1,51 @@
+{% extends "espace/base.html" %}{% load cedes %}{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Tableau de bord</h1><p>Vue d'ensemble des activités et des inscriptions.</p></div>
+  <div class="actions"><a class="btn" href="{% url 'espace:calendrier' %}">Calendrier</a><a class="btn btn-primary" href="{% url 'espace:activite_nouvelle' %}">+ Planifier une activité</a></div>
+</div>
+<div class="kpis">
+  <div class="kpi"><small>Activités à venir</small><strong>{{ nb_a_venir }}</strong><a href="{% url 'espace:activites' %}">Voir la liste</a></div>
+  <div class="kpi"><small>Inscriptions à traiter</small><strong>{{ nb_attente }}</strong><a href="{% url 'espace:inscriptions' %}?statut=en_attente">Traiter</a></div>
+  <div class="kpi"><small>Inscriptions sur 30 jours</small><strong>{{ nb_30j }}</strong><span class="petit muted">toutes activités</span></div>
+  <div class="kpi"><small>Messages non traités</small><strong>{{ nb_messages }}</strong><a href="{% url 'espace:messages' %}">Ouvrir</a></div>
+</div>
+<div class="grille-2">
+  <div>
+    <div class="table">
+      <div style="padding:16px 18px 0"><h2>Prochaines activités</h2></div>
+      {% if prochaines %}
+      <table>
+        <tr><th>Activité</th><th>Statut</th><th>Inscrits</th><th></th></tr>
+        {% for a in prochaines %}
+        <tr>
+          <td><div class="ligne-act"><span class="date-bloc"><b>{{ a.date_debut|date:"d" }}</b><small>{{ a.date_debut|date:"M" }}</small></span>
+            <div><a href="{% url 'espace:activite' a.pk %}"><strong>{{ a.titre }}</strong></a><div class="petit muted">{{ a.get_type_display }} · {{ a|periode }}</div></div></div></td>
+          <td><span class="statut s-{{ a.statut }}">{{ a.get_statut_display|truncatewords:1 }}</span></td>
+          <td style="min-width:130px">{{ a.n }}{% if a.places %} / {{ a.places }}<div class="barre"><span style="width:{{ a.taux_remplissage }}%"></span></div>{% endif %}</td>
+          <td><a class="btn btn-sm" href="{% url 'espace:activite' a.pk %}">Gérer</a></td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% else %}<div class="vide">Aucune activité planifiée. <a href="{% url 'espace:activite_nouvelle' %}">Planifier la première</a>.</div>{% endif %}
+    </div>
+  </div>
+  <div>
+    <div class="panneau">
+      <h2>Dernières inscriptions</h2>
+      {% for i in dernieres %}
+      <div style="padding:9px 0;border-bottom:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;gap:8px"><strong>{{ i.nom_complet }}</strong><span class="statut s-{{ i.statut }}">{{ i.get_statut_display }}</span></div>
+        <div class="petit muted">{{ i.activite.titre|truncatechars:42 }} · {{ i.cree_le|date:"d/m/Y à H:i" }}</div>
+      </div>
+      {% empty %}<p class="muted">Aucune inscription pour le moment.</p>{% endfor %}
+    </div>
+    {% if brouillons %}
+    <div class="panneau" style="margin-top:20px">
+      <h2>Brouillons à publier</h2>
+      {% for a in brouillons %}<div style="padding:7px 0"><a href="{% url 'espace:activite_modifier' a.pk %}">{{ a.titre }}</a> <span class="petit muted">· {{ a.date_debut|date:"d/m/Y" }}</span></div>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

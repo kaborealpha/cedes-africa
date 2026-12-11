@@ -1,0 +1,12 @@
+{% extends "espace/base.html" %}{% block titre %}Contact{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="fil"><a href="{% url 'espace:contacts' %}">Contacts</a></div><h1>{% if contact %}{{ contact }}{% else %}Ajouter un contact{% endif %}</h1></div>
+  {% if contact %}<form method="post" action="{% url 'espace:contact_supprimer' contact.pk %}" onsubmit="return confirm('Supprimer ce contact ?')">{% csrf_token %}<button class="btn btn-danger">Supprimer</button></form>{% endif %}
+</div>
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="flash" style="background:#FEF3F2;border-color:#FECDCA;color:#7A271A">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="form-section"><div class="champs">{% for f in form %}{% include "espace/_champ.html" %}{% endfor %}</div></div>
+  <div class="barre-actions"><a class="btn" href="{% url 'espace:contacts' %}">Annuler</a><button class="btn btn-primary">Enregistrer</button></div>
+</form>
+{% endblock %}

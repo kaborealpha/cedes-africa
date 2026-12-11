@@ -1,0 +1,31 @@
+{% extends "espace/base.html" %}{% block titre %}Inscriptions{% endblock %}
+{% block contenu %}
+<div class="entete"><div><h1>Inscriptions</h1><p>Toutes les inscriptions, toutes activités confondues.</p></div></div>
+<form class="recherche" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Nom, e-mail, structure ou activité">
+  <select name="statut"><option value="">Tous les statuts</option>{% for val, lib in statuts %}<option value="{{ val }}" {% if statut == val %}selected{% endif %}>{{ lib }}</option>{% endfor %}</select>
+  <button class="btn">Filtrer</button>
+</form>
+<div class="table table-scroll">
+  {% if inscriptions %}
+  <table>
+    <tr><th>Participant</th><th>Activité</th><th>Contact</th><th>Inscrit le</th><th>Statut</th><th></th></tr>
+    {% for i in inscriptions %}
+    <tr>
+      <td><strong>{{ i.nom_complet }}</strong><div class="petit muted">{{ i.organisation|default:"" }}</div></td>
+      <td><a href="{% url 'espace:activite' i.activite_id %}">{{ i.activite.titre|truncatechars:48 }}</a><div class="petit muted">{{ i.activite.date_debut|date:"d/m/Y" }}</div></td>
+      <td class="petit">{{ i.email }}<br>{{ i.telephone }}</td>
+      <td class="petit">{{ i.cree_le|date:"d/m/Y" }}</td>
+      <td>
+        <form class="inline-form" method="post" action="{% url 'espace:inscription_statut' i.pk %}">{% csrf_token %}
+          <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+          <select class="mini" name="statut" onchange="this.form.submit()">{% for val, lib in statuts %}<option value="{{ val }}" {% if i.statut == val %}selected{% endif %}>{{ lib }}</option>{% endfor %}</select>
+        </form>
+      </td>
+      <td><a class="btn btn-sm" href="{% url 'espace:inscription_modifier' i.pk %}">Détail</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="vide">Aucune inscription ne correspond.</div>{% endif %}
+</div>
+{% endblock %}

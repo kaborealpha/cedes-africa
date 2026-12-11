@@ -1,0 +1,17 @@
+{% extends "espace/base.html" %}{% block titre %}Inscription{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="fil"><a href="{% url 'espace:activite' inscription.activite_id %}">{{ inscription.activite.titre }}</a> / Inscription</div>
+  <h1>{% if inscription.pk %}{{ inscription.nom_complet }}{% else %}Ajouter une inscription{% endif %}</h1>
+  {% if inscription.pk %}<p>Référence {{ inscription.reference }} · reçue le {{ inscription.cree_le|date:"d/m/Y à H:i" }}</p>{% endif %}</div>
+  {% if inscription.pk %}<form method="post" action="{% url 'espace:inscription_supprimer' inscription.pk %}" onsubmit="return confirm('Supprimer définitivement cette inscription ?')">{% csrf_token %}<button class="btn btn-danger">Supprimer</button></form>{% endif %}
+</div>
+<form method="post" novalidate>{% csrf_token %}
+  <div class="form-section">
+    <div class="champs">
+      {% for f in form %}{% if f.name == 'message' or f.name == 'note_interne' %}{% include "espace/_champ.html" with plein=1 %}{% else %}{% include "espace/_champ.html" %}{% endif %}{% endfor %}
+    </div>
+  </div>
+  <div class="barre-actions"><a class="btn" href="{% url 'espace:activite' inscription.activite_id %}">Annuler</a><button class="btn btn-primary">Enregistrer</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "espace/base.html" %}{% load cedes %}{% block titre %}{{ activite.titre }}{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><div class="fil"><a href="{% url 'espace:activites' %}">Activités</a> / {{ activite.get_type_display }}</div>
+    <h1>{{ activite.titre }}</h1>
+    <p>{{ activite|periode }}{% if activite.horaire %} · {{ activite.horaire }}{% endif %} · {{ activite.get_modalite_display }}{% if activite.lieu %} ({{ activite.lieu }}){% endif %} · <span class="statut s-{{ activite.statut }}">{{ activite.get_statut_display|truncatewords:1 }}</span></p></div>
+  <div class="actions">
+    {% if activite.statut != 'brouillon' %}<a class="btn" href="{{ activite.get_absolute_url }}" target="_blank">Voir sur le site</a>{% endif %}
+    <a class="btn" href="{% url 'espace:affiche' activite.pk %}">Créer l'affiche</a>
+    <a class="btn" href="{% url 'espace:campagne_nouvelle' %}?activite={{ activite.pk }}">Annoncer</a>
+    <a class="btn" href="{% url 'espace:export_csv' activite.pk %}">Exporter (Excel/CSV)</a>
+    <a class="btn btn-primary" href="{% url 'espace:activite_modifier' activite.pk %}">Modifier</a>
+  </div>
+</div>
+<div class="kpis">
+  <div class="kpi"><small>Inscrits (hors annulés)</small><strong>{{ activite.nb_inscrits }}{% if activite.places %}<span class="muted" style="font-size:16px"> / {{ activite.places }}</span>{% endif %}</strong>{% if activite.places %}<div class="barre"><span style="width:{{ activite.taux_remplissage }}%"></span></div>{% endif %}</div>
+  <div class="kpi"><small>En attente</small><strong>{{ compte.en_attente }}</strong></div>
+  <div class="kpi"><small>Confirmées</small><strong>{{ compte.confirmee }}</strong></div>
+  <div class="kpi"><small>Inscriptions en ligne</small><strong style="font-size:18px;margin-top:8px">{% if activite.inscriptions_ouvertes %}Ouvertes{% else %}Fermées{% endif %}</strong>{% if not activite.inscriptions_ouvertes %}<span class="petit muted">{{ activite.motif_fermeture }}</span>{% endif %}</div>
+</div>
+<div class="onglets">
+  <a href="?" {% if not statut %}class="actif"{% endif %}>Toutes</a>
+  {% for val, lib in statuts %}<a href="?statut={{ val }}" {% if statut == val %}class="actif"{% endif %}>{{ lib }}<span class="n">{% if val == 'en_attente' %}{{ compte.en_attente }}{% elif val == 'confirmee' %}{{ compte.confirmee }}{% else %}{{ compte.annulee }}{% endif %}</span></a>{% endfor %}
+  <a href="{% url 'espace:inscription_ajouter' activite.pk %}" style="margin-left:auto">+ Ajouter manuellement</a>
+</div>
+<div class="table table-scroll">
+  {% if inscriptions %}
+  <table>
+    <tr><th>Participant</th><th>Contact</th><th>Structure</th><th>Inscrit le</th><th>Statut</th><th></th></tr>
+    {% for i in inscriptions %}
+    <tr>
+      <td><strong>{{ i.nom_complet }}</strong><div class="petit muted">{{ i.reference }}{% if i.fonction %} · {{ i.fonction }}{% endif %}</div></td>
+      <td><a href="mailto:{{ i.email }}">{{ i.email }}</a><div class="petit">{{ i.telephone }}</div></td>
+      <td>{{ i.organisation|default:"—" }}{% if i.pays %}<div class="petit muted">{{ i.pays }}</div>{% endif %}</td>
+      <td class="petit">{{ i.cree_le|date:"d/m/Y H:i" }}</td>
+      <td>
+        <form class="inline-form" method="post" action="{% url 'espace:inscription_statut' i.pk %}">{% csrf_token %}
+          <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+          <select class="mini" name="statut" onchange="this.form.submit()">{% for val, lib in statuts %}<option value="{{ val }}" {% if i.statut == val %}selected{% endif %}>{{ lib }}</option>{% endfor %}</select>
+        </form>
+      </td>
+      <td><a class="btn btn-sm" href="{% url 'espace:inscription_modifier' i.pk %}">Détail</a></td>
+    </tr>
+    {% if i.message %}<tr><td colspan="6" class="petit muted" style="padding-top:0">« {{ i.message|truncatechars:220 }} »</td></tr>{% endif %}
+    {% endfor %}
+  </table>
+  {% else %}<div class="vide">Aucune inscription{% if statut %} avec ce statut{% endif %}.</div>{% endif %}
+</div>
+{% endblock %}

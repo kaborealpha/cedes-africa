@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load cedes %}
+{% block titre %}Le cabinet | CEDES Africa{% endblock %}
+{% block contenu %}
+<section class="page-head"><div class="wrap">
+  <div class="fil"><a href="{% url 'public:accueil' %}">Accueil</a> / Le cabinet</div>
+  <h1>Le cabinet</h1>
+  <p><strong>Center for Data, Evaluation and Digital Systems.</strong> CEDES Africa est un cabinet de recherche appliquée, de conseil stratégique et de solutions numériques spécialisé en statistiques, suivi-évaluation, data science, intelligence artificielle, systèmes d'information et évaluation des politiques publiques.</p>
+</div></section>
+
+<section class="section"><div class="wrap deux-col">
+  <div>
+    <h2>Notre mission</h2>
+    <p>Les organisations disposent de plus en plus de données, mais peinent souvent à les transformer en informations fiables et exploitables. Notre rôle est de combler cet écart : concevoir des dispositifs de collecte solides, analyser avec méthode et restituer des résultats que les décideurs peuvent utiliser.</p>
+    <p>Nous intervenons auprès des administrations publiques, des partenaires techniques et financiers, des organisations de la société civile et du secteur privé.</p>
+  </div>
+  <div>
+    <blockquote class="citation">Une décision n'est jamais meilleure que l'information sur laquelle elle repose.</blockquote>
+    <p style="margin-top:30px">Notre équipe réunit des statisticiens, des spécialistes du suivi-évaluation, des data scientists et des développeurs. Cette complémentarité permet de couvrir l'ensemble de la chaîne : de la conception d'une enquête jusqu'à la mise en place d'un tableau de bord utilisé au quotidien.</p>
+  </div>
+</div></section>
+
+<section class="section section-paper"><div class="wrap">
+  <div class="section-head"><h2>Ce qui guide notre travail</h2></div>
+  <div class="valeurs">
+    <div class="valeur"><span class="ic-boite">{% icone "award" %}</span><h3>Rigueur</h3><p>Des méthodes documentées, des données contrôlées et des résultats que l'on peut reproduire.</p></div>
+    <div class="valeur"><span class="ic-boite">{% icone "lightbulb" %}</span><h3>Utilité</h3><p>Des livrables pensés pour ceux qui les utilisent, avec des recommandations applicables.</p></div>
+    <div class="valeur"><span class="ic-boite">{% icone "shield-check" %}</span><h3>Confidentialité</h3><p>La protection des données personnelles et des informations de nos clients à chaque étape.</p></div>
+    <div class="valeur"><span class="ic-boite">{% icone "handshake" %}</span><h3>Transmission</h3><p>Le transfert de compétences aux équipes, pour qu'elles gagnent en autonomie.</p></div>
+  </div>
+</div></section>
+
+<section class="appel"><div class="wrap">
+  <div><h2>Travaillons ensemble</h2><p>Études, évaluations, systèmes d'information ou formations : présentez-nous votre projet.</p></div>
+  <a class="btn btn-light" href="{% url 'public:contact' %}">Nous contacter</a>
+</div></section>
+{% endblock %}

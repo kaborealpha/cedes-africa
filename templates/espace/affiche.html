@@ -1,0 +1,216 @@
+{% extends "espace/base.html" %}{% load static cedes %}{% block titre %}Affiche : {{ a.titre }}{% endblock %}
+{% block contenu %}
+<style>
+  .editeur{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;align-items:start}
+  .reglages{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 18px 20px;position:sticky;top:20px}
+  .reglages .champ{margin-bottom:13px}
+  .reglages textarea{min-height:76px}
+  .reglages .cases label{display:flex;gap:8px;align-items:center;font-weight:500;margin-bottom:6px;font-size:14.5px}
+  .apercu-boite{background:#E9ECF1;border-radius:10px;padding:18px;display:flex;justify-content:center}
+  .apercu{position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(16,27,48,.18)}
+  .echelle{transform-origin:top left;position:absolute;top:0;left:0}
+  .avertissement{background:#FFF4DE;border:1px solid #F5D9A3;color:#7A4D00;border-radius:8px;padding:10px 13px;font-size:14px;margin-bottom:14px}
+
+  /* ===== Affiche ===== */
+  .poster{--bg:#F4F6FA;--txt:#0A2A5E;--muted:#4A5872;--boite:#0A2A5E;--boite-txt:#fff;--accent:#E3A008;--vert:#12B33E;
+    --carte:#fff;--carte-txt:#0F1B33;--ligne:#DCE2EC;--ic-bg:#E3A008;--ic-txt:#fff;--pied:#0A2A5E;--pied-txt:#fff;
+    position:relative;overflow:hidden;background:var(--bg);color:var(--txt);font-family:"Source Sans 3","Segoe UI",Arial,sans-serif}
+  .poster.t-bleu{--bg:#0A2A5E;--txt:#fff;--muted:#C5D3EA;--boite:#fff;--boite-txt:#0A2A5E;--accent:#F2B632;--carte:#123A78;
+    --carte-txt:#fff;--ligne:#25508F;--ic-bg:#F2B632;--ic-txt:#0A2A5E;--pied:#061B3F;--pied-txt:#fff}
+  .poster.t-vert{--bg:#F3F8F4;--txt:#0B3B24;--muted:#45604F;--boite:#0B6B3A;--boite-txt:#fff;--accent:#0047D6;--carte:#fff;
+    --carte-txt:#0B3B24;--ligne:#D3E6D9;--ic-bg:#0B6B3A;--ic-txt:#fff;--pied:#0B6B3A;--pied-txt:#fff}
+  .poster .p-grille{position:absolute;inset:0;opacity:.5;background-image:linear-gradient(var(--ligne) 1px,transparent 1px),linear-gradient(90deg,var(--ligne) 1px,transparent 1px);background-size:90px 30px;opacity:.35}
+  .poster .p-bande{position:absolute;left:0;top:0;bottom:0;width:44px;
+    background:repeating-linear-gradient(180deg,transparent 0 34px,rgba(255,255,255,.85) 34px 38px,transparent 38px 72px),
+               repeating-linear-gradient(45deg,#E3A008 0 10px,#0A2A5E 10px 20px,#12B33E 20px 30px,#0A2A5E 30px 40px)}
+  .poster .p-bande::after{content:"";position:absolute;right:0;top:0;bottom:0;width:6px;background:var(--accent)}
+  .poster .p-contenu{position:relative;height:100%;display:flex;flex-direction:column;padding:52px 60px 0 100px}
+  .poster .p-tete{display:flex;justify-content:space-between;align-items:center}
+  .poster .p-logo{background:#fff;border-radius:14px;padding:10px 16px}
+  .poster .p-logo img{height:84px;width:auto;display:block}
+  .poster .p-badge{font-family:Montserrat,sans-serif;font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:3px solid var(--accent);border-radius:40px;padding:10px 24px}
+  .poster .p-org{font-family:Montserrat,sans-serif;font-weight:700;font-size:30px;margin:38px 0 14px;color:var(--txt)}
+  .poster .p-org b{color:var(--vert)}
+  .poster .p-titre{font-family:Montserrat,sans-serif;font-weight:800;font-size:64px;line-height:1.08;letter-spacing:-.02em;margin:0;background:var(--boite);color:var(--boite-txt);border-radius:26px;padding:26px 34px 30px}
+  .poster .p-titre.long{font-size:50px}
+  .poster .p-accroche{font-size:25px;line-height:1.4;color:var(--muted);margin:22px 0 0}
+  .poster .p-corps{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;margin-top:34px;flex:1;min-height:0}
+  .poster .p-infos{display:flex;flex-direction:column;gap:20px}
+  .poster .p-info{display:flex;gap:18px;align-items:flex-start}
+  .poster .p-ic{flex:0 0 58px;height:58px;border-radius:16px;background:var(--ic-bg);color:var(--ic-txt);display:grid;place-items:center}
+  .poster .p-ic .ic{width:30px;height:30px;stroke-width:2}
+  .poster .p-info small{display:block;font-family:Montserrat,sans-serif;font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+  .poster .p-info strong{display:block;font-size:26px;font-weight:600;line-height:1.25;color:var(--txt)}
+  .poster .p-info span{display:block;font-size:19px;color:var(--muted);line-height:1.3;margin-top:2px}
+  .poster .p-prog{background:var(--carte);color:var(--carte-txt);border-radius:24px;border:4px solid var(--accent);padding:26px 28px;align-self:start}
+  .poster .p-prog h4{font-family:Montserrat,sans-serif;font-size:24px;font-weight:700;margin:0 0 14px;color:var(--carte-txt)}
+  .poster .p-prog li{display:flex;gap:12px;align-items:flex-start;font-size:22px;line-height:1.3;margin-bottom:12px;list-style:none}
+  .poster .p-prog ul{padding:0;margin:0}
+  .poster .p-prog .ic{width:26px;height:26px;color:var(--vert);stroke-width:2.6;margin-top:2px}
+  .poster .p-pied{display:flex;align-items:center;gap:26px;margin:30px 0 34px}
+  .poster .p-contact{flex:1;display:flex;border-radius:22px;overflow:hidden}
+  .poster .p-contact .l{background:var(--boite);color:var(--boite-txt);font-family:Montserrat,sans-serif;font-weight:700;font-size:23px;padding:20px 24px;display:flex;align-items:center;gap:12px;line-height:1.15}
+  .poster .p-contact .l .ic{width:32px;height:32px}
+  .poster .p-contact .n{background:var(--carte);color:var(--carte-txt);flex:1;padding:16px 22px;font-weight:700;font-size:27px;line-height:1.35;display:flex;flex-direction:column;justify-content:center}
+  .poster .p-contact .n em{font-style:normal;font-size:19px;font-weight:600;color:var(--accent)}
+  .poster .p-qr{flex:0 0 auto;text-align:center}
+  .poster .p-qr .q{width:150px;height:150px;background:#fff;padding:10px;border-radius:14px;border:3px solid var(--txt)}
+  .poster .p-qr .q svg{width:100%;height:100%;display:block}
+  .poster .p-qr .q path{fill:#0A2A5E}
+  .poster .p-qr small{display:block;font-size:16px;font-weight:600;margin-top:6px;color:var(--txt)}
+  .poster .p-footer{position:absolute;left:44px;right:0;bottom:0;background:var(--pied);color:var(--pied-txt);text-align:center;font-family:Montserrat,sans-serif;font-weight:600;font-size:19px;padding:17px 20px;letter-spacing:.01em}
+  .poster .p-contenu{padding-bottom:64px}
+  /* formats */
+  .poster.f-portrait .p-titre{font-size:70px}.poster.f-portrait .p-titre.long{font-size:54px}
+  .poster.f-portrait .p-corps{margin-top:44px}
+  .poster.f-story .p-contenu{padding:80px 64px 70px 104px}
+  .poster.f-story .p-titre{font-size:78px}.poster.f-story .p-titre.long{font-size:60px}
+  .poster.f-story .p-org{font-size:36px;margin-top:70px}
+  .poster.f-story .p-accroche{font-size:29px}
+  .poster.f-story .p-corps{grid-template-columns:1fr;gap:40px;margin-top:50px}
+  .poster.f-story .p-info strong{font-size:30px}
+  .poster.f-story .p-qr .q{width:200px;height:200px}
+  .poster .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .poster .p-corps{align-content:center}
+  /* carré : mise en page resserrée pour tenir dans 1080 px */
+  .poster.f-carre .p-contenu{padding-top:44px}
+  .poster.f-carre .p-logo img{height:74px}
+  .poster.f-carre .p-org{font-size:27px;margin:24px 0 12px}
+  .poster.f-carre .p-titre{font-size:54px;padding:22px 30px 24px;border-radius:22px}
+  .poster.f-carre .p-titre.long{font-size:44px}
+  .poster.f-carre .p-accroche{font-size:21px;margin-top:16px}
+  .poster.f-carre .p-corps{margin-top:24px;gap:28px}
+  .poster.f-carre .p-infos{gap:14px}
+  .poster.f-carre .p-ic{flex-basis:50px;height:50px;border-radius:14px}
+  .poster.f-carre .p-ic .ic{width:26px;height:26px}
+  .poster.f-carre .p-info small{font-size:16px}
+  .poster.f-carre .p-info strong{font-size:23px}
+  .poster.f-carre .p-info span{font-size:17px}
+  .poster.f-carre .p-prog{padding:20px 24px}
+  .poster.f-carre .p-prog h4{font-size:22px;margin-bottom:10px}
+  .poster.f-carre .p-prog li{font-size:20px;margin-bottom:9px}
+  .poster.f-carre .p-pied{margin:18px 0 22px}
+  .poster.f-carre .p-contact .n{font-size:25px}
+  .poster.f-carre .p-qr .q{width:128px;height:128px;padding:8px}
+  .poster.f-carre .p-qr small{font-size:15px}
+  /* story : contenu agrandi et centré verticalement */
+  .poster.f-story .p-corps{align-content:center}
+  .poster.f-story .p-infos{gap:28px}
+  .poster.f-story .p-ic{flex-basis:72px;height:72px;border-radius:18px}
+  .poster.f-story .p-ic .ic{width:36px;height:36px}
+  .poster.f-story .p-info small{font-size:21px}
+  .poster.f-story .p-info strong{font-size:34px}
+  .poster.f-story .p-info span{font-size:22px}
+  .poster.f-story .p-prog{padding:32px 34px}
+  .poster.f-story .p-prog h4{font-size:30px}
+  .poster.f-story .p-prog li{font-size:27px;margin-bottom:14px}
+  .poster.f-story .p-contact .n{font-size:30px}
+  @media (max-width:1100px){.editeur{grid-template-columns:1fr}.reglages{position:static}}
+</style>
+
+<div class="entete">
+  <div><div class="fil"><a href="{% url 'espace:affiches' %}">Affiches</a> / <a href="{% url 'espace:activite' a.pk %}">{{ a.titre }}</a></div><h1>Créer l'affiche</h1></div>
+  <div class="actions">
+    <button class="btn" id="btn-enregistrer" type="button">Utiliser comme visuel de l'activité</button>
+    <button class="btn btn-primary" id="btn-telecharger" type="button">Télécharger en PNG</button>
+  </div>
+</div>
+{% if url_locale %}<div class="avertissement">Le QR code pointe vers l'adresse locale du site ({{ lien }}). Une fois le site en ligne, indiquez son adresse publique dans <a href="{% url 'espace:parametres' %}">Coordonnées du site</a> pour que le QR code fonctionne sur les téléphones.</div>{% endif %}
+<div id="etat" class="flash" style="display:none"></div>
+
+<div class="editeur">
+  <form class="reglages" method="get" id="reglages">
+    <div class="champ"><label>Format</label><select name="format" onchange="this.form.submit()">{% for k, v in formats.items %}<option value="{{ k }}" {% if o.format == k %}selected{% endif %}>{{ v.0 }}</option>{% endfor %}</select></div>
+    <div class="champ"><label>Thème de couleurs</label><select name="theme" onchange="this.form.submit()">{% for k, v in themes.items %}<option value="{{ k }}" {% if o.theme == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="champ"><label>Titre</label><input type="text" name="titre" value="{{ o.titre }}"></div>
+    <div class="champ"><label>Accroche</label><textarea name="accroche">{{ o.accroche }}</textarea></div>
+    <div class="champ"><label>Mention dans le bloc contact</label><input type="text" name="mention" value="{{ o.mention }}"></div>
+    <div class="champ cases"><label style="font-weight:600;margin-bottom:8px">Éléments affichés</label>
+      <input type="hidden" name="qr" value="0"><input type="hidden" name="formateur" value="0"><input type="hidden" name="programme" value="0"><input type="hidden" name="tarif" value="0">
+      <label><input type="checkbox" name="qr" value="1" {% if o.qr %}checked{% endif %} onchange="this.form.submit()"> QR code d'inscription</label>
+      <label><input type="checkbox" name="programme" value="1" {% if o.programme %}checked{% endif %} onchange="this.form.submit()"> Programme</label>
+      <label><input type="checkbox" name="formateur" value="1" {% if o.formateur %}checked{% endif %} onchange="this.form.submit()"> Formateur</label>
+      <label><input type="checkbox" name="tarif" value="1" {% if o.tarif %}checked{% endif %} onchange="this.form.submit()"> Tarif</label>
+    </div>
+    <button class="btn" type="submit" style="width:100%;justify-content:center">Mettre à jour l'aperçu</button>
+    <p class="petit muted" style="margin:12px 0 0">Les dates, horaires, lieu et programme proviennent de la fiche de l'activité. <a href="{% url 'espace:activite_modifier' a.pk %}">Modifier l'activité</a></p>
+  </form>
+
+  <div class="apercu-boite">
+    <div class="apercu" id="apercu">
+      <div class="echelle" id="echelle" style="width:{{ w }}px;height:{{ h }}px">
+        <div class="poster f-{{ o.format }} t-{{ o.theme }}" id="poster" style="width:{{ w }}px;height:{{ h }}px">
+          <div class="p-grille"></div><div class="p-bande"></div>
+          <div class="p-contenu">
+            <div class="p-tete">
+              <div class="p-logo"><img src="{% static 'img/logo-cedes-africa.png' %}" alt="CEDES Africa"></div>
+              <span class="p-badge">{{ a.get_type_display }}</span>
+            </div>
+            <div class="p-org">CEDES <b>Africa</b> organise</div>
+            <h1 class="p-titre{% if o.titre|length > 38 %} long{% endif %}">{{ o.titre }}</h1>
+            {% if o.accroche %}<p class="p-accroche">{{ o.accroche }}</p>{% endif %}
+
+            <div class="p-corps"{% if not o.programme or not modules %} style="grid-template-columns:1fr"{% endif %}>
+              <div class="p-infos">
+                <div class="p-info"><div class="p-ic">{% icone "calendar" %}</div><div><small>Date</small><strong>{{ a|periode }}</strong></div></div>
+                {% if a.horaire %}<div class="p-info"><div class="p-ic">{% icone "clock" %}</div><div><small>Horaire</small><strong>{{ a.horaire }}</strong></div></div>{% endif %}
+                <div class="p-info"><div class="p-ic">{% if a.modalite == 'en_ligne' %}{% icone "video" %}{% else %}{% icone "map-pin" %}{% endif %}</div><div><small>Lieu</small><strong>{% if a.lieu %}{% if a.modalite == 'en_ligne' %}En ligne sur {{ a.lieu }}{% else %}{{ a.lieu }}{% endif %}{% else %}{{ a.get_modalite_display }}{% endif %}</strong></div></div>
+                {% if o.formateur and a.formateur %}<div class="p-info"><div class="p-ic">{% icone "user" %}</div><div><small>Formateur</small><strong>{{ a.formateur }}</strong>{% if a.formateur_titre %}<span>{{ a.formateur_titre }}</span>{% endif %}</div></div>{% endif %}
+                {% if o.tarif and a.tarif is not None %}<div class="p-info"><div class="p-ic">{% icone "banknote" %}</div><div><small>Participation</small><strong>{{ a.tarif|fcfa }}</strong></div></div>{% endif %}
+              </div>
+              {% if o.programme and modules %}
+              <div class="p-prog"><h4>Au programme</h4><ul>{% for m in modules %}<li>{% icone "check" %}<span>{{ m.titre }}</span></li>{% endfor %}</ul></div>
+              {% endif %}
+            </div>
+
+            <div class="p-pied">
+              <div class="p-contact">
+                <div class="l">{% icone "phone" %}<span>Inscriptions</span></div>
+                <div class="n">{% if parametres.telephone %}<span>{{ parametres.telephone }}</span>{% endif %}{% if parametres.telephone_2 %}<span>{{ parametres.telephone_2 }}</span>{% endif %}{% if o.mention %}<em>{{ o.mention }}</em>{% endif %}</div>
+              </div>
+              {% if o.qr %}<div class="p-qr"><div class="q">{{ qr_svg|safe }}</div><small>Scannez pour vous inscrire</small></div>{% endif %}
+            </div>
+          </div>
+          <div class="p-footer">Statistiques · Suivi-évaluation · Data science · Intelligence artificielle · Systèmes d'information</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<form id="form-enregistrer" method="post" action="{% url 'espace:affiche_enregistrer' a.pk %}">{% csrf_token %}</form>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script>
+(function(){
+  const W={{ w }}, H={{ h }};
+  const apercu=document.getElementById('apercu'), echelle=document.getElementById('echelle'), poster=document.getElementById('poster');
+  function ajuster(){
+    const boite=apercu.parentElement, maxL=boite.clientWidth-36, maxH=window.innerHeight*0.82;
+    const k=Math.min(maxL/W, maxH/H, 1);
+    echelle.style.transform='scale('+k+')'; apercu.style.width=(W*k)+'px'; apercu.style.height=(H*k)+'px';
+  }
+  ajuster(); window.addEventListener('resize', ajuster);
+
+  const etat=document.getElementById('etat');
+  function info(t, erreur){ etat.style.display='block'; etat.textContent=t; etat.style.background=erreur?'#FEF3F2':''; etat.style.color=erreur?'#7A271A':''; }
+  async function rendre(){
+    await document.fonts.ready;
+    return htmlToImage.toPng(poster,{width:W,height:H,pixelRatio:1,cacheBust:true});
+  }
+  document.getElementById('btn-telecharger').addEventListener('click', async ()=>{
+    try{ info('Génération de l\'image…'); const url=await rendre();
+      const lien=document.createElement('a'); lien.href=url; lien.download='affiche-{{ a.slug }}-{{ o.format }}.png'; lien.click();
+      info('Affiche téléchargée.'); }
+    catch(e){ console.error(e); info('La génération a échoué. Vérifiez la connexion Internet (polices et outil de capture) puis réessayez.', true); }
+  });
+  document.getElementById('btn-enregistrer').addEventListener('click', async ()=>{
+    try{ info('Enregistrement…'); const url=await rendre();
+      const f=document.getElementById('form-enregistrer'), d=new FormData(f); d.append('image', url);
+      const r=await fetch(f.action,{method:'POST',body:d}); const j=await r.json();
+      if(j.ok){ info('Affiche enregistrée comme visuel de l\'activité. Elle apparaît sur la page publique et peut être jointe aux e-mails.'); }
+      else{ info(j.erreur||'Échec de l\'enregistrement.', true); } }
+    catch(e){ console.error(e); info('L\'enregistrement a échoué.', true); }
+  });
+})();
+</script>
+{% endblock %}

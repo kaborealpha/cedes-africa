@@ -1,0 +1,24 @@
+{% extends "espace/base.html" %}{% block titre %}Campagne{% endblock %}
+{% block contenu %}
+<div class="entete"><div><div class="fil"><a href="{% url 'espace:campagnes' %}">Campagnes</a></div><h1>{% if campagne %}Modifier la campagne{% else %}Nouvelle campagne{% endif %}</h1></div></div>
+<form method="post" novalidate>{% csrf_token %}
+  <div class="form-section">
+    <h2>Diffusion</h2><p>Choisissez le canal et les destinataires.</p>
+    <div class="champs">
+      {% include "espace/_champ.html" with f=form.titre plein=1 %}
+      {% include "espace/_champ.html" with f=form.canal %}
+      {% include "espace/_champ.html" with f=form.cible %}
+      {% include "espace/_champ.html" with f=form.activite plein=1 %}
+    </div>
+  </div>
+  <div class="form-section">
+    <h2>Message</h2><p>Le message est personnalisé pour chaque destinataire. Pour WhatsApp, restez court : 3 à 6 lignes.</p>
+    <div class="champs">
+      {% include "espace/_champ.html" with f=form.sujet plein=1 %}
+      {% include "espace/_champ.html" with f=form.message plein=1 %}
+      {% include "espace/_champ.html" with f=form.joindre_affiche plein=1 %}
+    </div>
+  </div>
+  <div class="barre-actions"><a class="btn" href="{% if campagne %}{% url 'espace:campagne' campagne.pk %}{% else %}{% url 'espace:campagnes' %}{% endif %}">Annuler</a><button class="btn btn-primary">Enregistrer</button></div>
+</form>
+{% endblock %}

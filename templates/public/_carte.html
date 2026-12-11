@@ -1,0 +1,17 @@
+{% load cedes %}<article class="carte">
+  <div class="carte-date">
+    <div class="jour"><strong>{{ a.date_debut|date:"d" }}</strong><small>{{ a.date_debut|date:"M Y" }}</small></div>
+    <div class="type">{{ a.get_type_display }}<span>{% if a.modalite == "en_ligne" %}{% icone "video" "ic ic-s" %}{% else %}{% icone "map-pin" "ic ic-s" %}{% endif %}{{ a.get_modalite_display|truncatewords:2 }}{% if a.nb_jours > 1 %}, {{ a.nb_jours }} jours{% endif %}</span></div>
+  </div>
+  <div class="carte-body">
+    <h3><a href="{{ a.get_absolute_url }}">{{ a.titre }}</a></h3>
+    <p>{{ a.resume }}</p>
+    <div class="carte-pied">
+      {% if a.statut == 'annule' %}<span class="pastille ferme">Annulée</span>
+      {% elif a.est_passee %}<span class="pastille ferme">Terminée</span>
+      {% elif a.inscriptions_ouvertes %}{% if a.places_restantes is not None and a.places_restantes <= 5 %}<span class="pastille alerte">{{ a.places_restantes }} place{{ a.places_restantes|pluralize }} restante{{ a.places_restantes|pluralize }}</span>{% else %}<span class="pastille">Inscriptions ouvertes</span>{% endif %}
+      {% else %}<span class="pastille ferme">Inscriptions closes</span>{% endif %}
+      <a class="lien-fleche" href="{{ a.get_absolute_url }}">Détails</a>
+    </div>
+  </div>
+</article>

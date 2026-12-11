@@ -1,0 +1,8 @@
+{% extends "espace/base.html" %}{% block titre %}Mot de passe{% endblock %}
+{% block contenu %}
+<div class="entete"><div><h1>Changer le mot de passe</h1></div></div>
+<form method="post" class="form-section" style="max-width:520px">{% csrf_token %}
+  <div class="champs" style="grid-template-columns:1fr">{% for f in form %}{% include "espace/_champ.html" %}{% endfor %}</div>
+  <div style="margin-top:18px"><button class="btn btn-primary">Enregistrer</button></div>
+</form>
+{% endblock %}

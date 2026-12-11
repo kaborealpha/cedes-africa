@@ -1,0 +1,99 @@
+{% extends "espace/base.html" %}{% block titre %}{{ c.titre }}{% endblock %}
+{% block contenu %}
+{% if c.statut == 'en_cours' %}<meta http-equiv="refresh" content="4">{% endif %}
+<div class="entete">
+  <div><div class="fil"><a href="{% url 'espace:campagnes' %}">Campagnes</a></div><h1>{{ c.titre }}</h1>
+    <p>{{ c.get_canal_display }} · {{ c.get_cible_display }}{% if c.activite %} · <a href="{% url 'espace:activite' c.activite.pk %}">{{ c.activite.titre }}</a>{% endif %}</p></div>
+  <div class="actions">
+    {% if c.statut != 'en_cours' %}<a class="btn" href="{% url 'espace:campagne_modifier' c.pk %}">Modifier</a>
+    <form class="inline-form" method="post" action="{% url 'espace:campagne_supprimer' c.pk %}" onsubmit="return confirm('Supprimer cette campagne ?')">{% csrf_token %}<button class="btn btn-danger">Supprimer</button></form>{% endif %}
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><small>Destinataires</small><strong>{{ compte.total }}</strong></div>
+  <div class="kpi"><small>Envoyés</small><strong>{{ compte.envoye }}</strong></div>
+  <div class="kpi"><small>En attente</small><strong>{{ compte.en_attente }}</strong></div>
+  <div class="kpi"><small>Échecs</small><strong>{{ compte.echec }}</strong></div>
+</div>
+
+<div class="grille-2">
+  <div>
+    <div class="panneau" style="margin-bottom:20px">
+      <h2>1. Aperçu du message</h2>
+      {% if c.canal == 'email' %}<p class="petit muted" style="margin:0 0 6px">Objet : <strong style="color:var(--ink)">{{ apercu_sujet }}</strong></p>{% endif %}
+      <div style="white-space:pre-line;background:var(--bg);border-radius:8px;padding:14px 16px;font-size:14.5px">{{ apercu_texte }}</div>
+      {% if c.canal == 'email' %}
+        {% if c.joindre_affiche %}<p class="petit muted" style="margin:10px 0 0">{% if c.activite.image %}Le visuel de l'activité sera joint.{% else %}Aucun visuel enregistré pour cette activité : créez-le depuis « Affiches ».{% endif %}</p>{% endif %}
+        <form method="post" action="{% url 'espace:campagne_test' c.pk %}" style="margin-top:12px">{% csrf_token %}<button class="btn btn-sm">Envoyer un test à {{ email_admin|default:"l'e-mail du cabinet" }}</button></form>
+      {% endif %}
+    </div>
+
+    <div class="panneau">
+      <h2>2. Destinataires</h2>
+      <p class="petit muted" style="margin-top:-6px">{% if c.cible == 'contacts' %}Contacts abonnés {% if c.canal == 'email' %}ayant un e-mail{% else %}ayant un numéro WhatsApp{% endif %}. Les doublons sont retirés.{% else %}Inscrits de l'activité, sauf les personnes désabonnées.{% endif %}</p>
+      {% if c.statut != 'en_cours' %}
+      <form method="post" action="{% url 'espace:campagne_preparer' c.pk %}" {% if compte.envoye %}onsubmit="return confirm('Refaire la liste ? L\'historique des envois de cette campagne sera effacé.')"{% endif %}>{% csrf_token %}
+        <button class="btn {% if not compte.total %}btn-primary{% endif %}">{% if compte.total %}Recalculer la liste{% else %}Préparer la liste des destinataires{% endif %}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panneau">
+    <h2>3. Envoi</h2>
+    {% if c.canal == 'email' %}
+      {% if not smtp %}<p class="petit" style="color:#7A4D00;background:#FFF4DE;padding:10px 12px;border-radius:6px">Aucun serveur d'envoi n'est configuré : les e-mails ne partiront pas réellement (ils s'affichent dans la console du serveur). Voir « E-mails » dans le fichier README.</p>{% endif %}
+      {% if c.statut == 'en_cours' %}<p><strong>Envoi en cours…</strong> La page s'actualise automatiquement.</p>
+      {% elif compte.en_attente %}
+        <form method="post" action="{% url 'espace:campagne_lancer' c.pk %}" onsubmit="return confirm('Envoyer cet e-mail à {{ compte.en_attente }} destinataire(s) ?')">{% csrf_token %}<button class="btn btn-primary">Envoyer à {{ compte.en_attente }} destinataire{{ compte.en_attente|pluralize }}</button></form>
+      {% elif compte.total %}<p class="muted">Tous les messages ont été traités.</p>
+      {% else %}<p class="muted">Préparez d'abord la liste des destinataires.</p>{% endif %}
+    {% elif wa_api %}
+      {% if not wa_modele %}<p class="petit" style="color:#7A4D00;background:#FFF4DE;padding:10px 12px;border-radius:6px">Indiquez le nom du modèle WhatsApp approuvé dans <a href="{% url 'espace:parametres' %}">Coordonnées du site</a>.</p>{% endif %}
+      <p class="petit muted">Envoi automatique via l'API WhatsApp Business, avec le modèle « {{ wa_modele|default:"—" }} » ({% templatetag openvariable %}1{% templatetag closevariable %} = prénom, {% templatetag openvariable %}2{% templatetag closevariable %} = message).</p>
+      {% if c.statut == 'en_cours' %}<p><strong>Envoi en cours…</strong></p>
+      {% elif compte.en_attente and wa_modele %}
+        <form method="post" action="{% url 'espace:campagne_lancer' c.pk %}" onsubmit="return confirm('Envoyer à {{ compte.en_attente }} numéro(s) ?')">{% csrf_token %}<button class="btn btn-primary">Envoyer à {{ compte.en_attente }} numéro{{ compte.en_attente|pluralize }}</button></form>
+      {% endif %}
+    {% else %}
+      <p class="petit muted">Envoi assisté : cliquez sur « Ouvrir WhatsApp » pour chaque destinataire. Le message personnalisé s'ouvre dans WhatsApp, il ne reste qu'à appuyer sur Envoyer. La ligne est alors marquée comme envoyée.</p>
+      <p class="petit muted">Pour éviter un blocage de votre numéro par WhatsApp, n'envoyez pas plus de quelques dizaines de messages d'affilée, et uniquement à des personnes qui vous connaissent.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if envois %}
+<div class="table table-scroll" style="margin-top:20px">
+  <table>
+    <tr><th>Destinataire</th><th>{% if c.canal == 'email' %}E-mail{% else %}Numéro{% endif %}</th><th>Statut</th><th></th></tr>
+    {% for e in envois %}
+    <tr id="envoi-{{ e.pk }}">
+      <td><strong>{{ e.prenom }} {{ e.nom|upper }}</strong></td>
+      <td>{% if c.canal == 'email' %}{{ e.email }}{% else %}+{{ e.telephone }}{% endif %}</td>
+      <td><span class="statut {% if e.statut == 'envoye' %}s-confirmee{% elif e.statut == 'echec' %}s-annule{% elif e.statut == 'ignore' %}s-annulee{% else %}s-en_attente{% endif %}" data-statut>{{ e.get_statut_display }}</span>{% if e.erreur %}<div class="petit" style="color:var(--red)">{{ e.erreur }}</div>{% endif %}</td>
+      <td class="actions">
+        {% if assiste and e.statut == 'en_attente' %}
+          <a class="btn btn-sm btn-primary js-wa" href="{{ e.lien_wa }}" target="_blank" rel="noopener" data-url="{% url 'espace:envoi_marquer' e.pk %}">Ouvrir WhatsApp</a>
+          <form class="inline-form" method="post" action="{% url 'espace:envoi_marquer' e.pk %}">{% csrf_token %}<input type="hidden" name="statut" value="ignore"><button class="btn btn-sm">Ignorer</button></form>
+        {% elif assiste and e.statut != 'en_attente' %}<a class="btn btn-sm" href="{{ e.lien_wa }}" target="_blank" rel="noopener">Renvoyer</a>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<script>
+document.querySelectorAll('.js-wa').forEach(function(a){
+  a.addEventListener('click', function(){
+    var d=new FormData(); d.append('csrfmiddlewaretoken','{{ csrf_token }}'); d.append('statut','envoye');
+    fetch(a.dataset.url,{method:'POST',body:d,headers:{'x-requested-with':'fetch'}}).then(function(){
+      var tr=a.closest('tr'); var s=tr.querySelector('[data-statut]'); s.textContent='Envoyé'; s.className='statut s-confirmee';
+      a.classList.remove('btn-primary'); a.textContent='Renvoyer';
+      var ig=tr.querySelector('form'); if(ig) ig.remove();
+    });
+  });
+});
+</script>
+{% endblock %}

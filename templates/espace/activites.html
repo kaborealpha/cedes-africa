@@ -1,0 +1,30 @@
+{% extends "espace/base.html" %}{% load cedes %}{% block titre %}Activités{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Activités</h1><p>Formations, ateliers, webinaires et événements.</p></div>
+  <a class="btn btn-primary" href="{% url 'espace:activite_nouvelle' %}">+ Planifier une activité</a>
+</div>
+<div class="onglets">
+  <a href="?filtre=a_venir" {% if filtre == 'a_venir' %}class="actif"{% endif %}>À venir</a>
+  <a href="?filtre=brouillons" {% if filtre == 'brouillons' %}class="actif"{% endif %}>Brouillons</a>
+  <a href="?filtre=passees" {% if filtre == 'passees' %}class="actif"{% endif %}>Passées</a>
+  <a href="?filtre=toutes" {% if filtre == 'toutes' %}class="actif"{% endif %}>Toutes</a>
+</div>
+<div class="table table-scroll">
+  {% if activites %}
+  <table>
+    <tr><th>Activité</th><th>Dates</th><th>Modalité</th><th>Statut</th><th>Inscrits</th><th></th></tr>
+    {% for a in activites %}
+    <tr>
+      <td><a href="{% url 'espace:activite' a.pk %}"><strong>{{ a.titre }}</strong></a><div class="petit muted">{{ a.get_type_display }}{% if a.formateur %} · {{ a.formateur }}{% endif %}</div></td>
+      <td>{{ a|periode }}</td>
+      <td>{{ a.get_modalite_display|truncatewords:2 }}</td>
+      <td><span class="statut s-{{ a.statut }}">{{ a.get_statut_display|truncatewords:1 }}</span></td>
+      <td>{{ a.n }}{% if a.places %} / {{ a.places }}{% endif %}</td>
+      <td class="actions"><a class="btn btn-sm" href="{% url 'espace:activite' a.pk %}">Inscriptions</a><a class="btn btn-sm" href="{% url 'espace:activite_modifier' a.pk %}">Modifier</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="vide">Aucune activité dans cette catégorie.</div>{% endif %}
+</div>
+{% endblock %}

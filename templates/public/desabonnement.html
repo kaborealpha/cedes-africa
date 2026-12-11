@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load cedes %}
+{% block titre %}Désabonnement | CEDES Africa{% endblock %}
+{% block contenu %}
+<section class="section"><div class="wrap" style="max-width:680px">
+  {% if fait %}
+    <span class="ic-boite ic-succes">{% icone "check" %}</span>
+    <h1>Vous êtes désabonné(e)</h1>
+    <p class="lead">L'adresse {{ contact.email|default:contact.telephone }} ne recevra plus nos annonces. Les messages liés à une inscription en cours restent envoyés.</p>
+  {% else %}
+    <span class="ic-boite">{% icone "mail" %}</span>
+    <h1>Se désabonner des annonces</h1>
+    <p class="lead">Vous ne recevrez plus les annonces de formations et d'événements de CEDES Africa à l'adresse {{ contact.email|default:contact.telephone }}.</p>
+    <form method="post">{% csrf_token %}<button class="btn btn-primary">Confirmer le désabonnement</button></form>
+  {% endif %}
+  <p style="margin-top:28px"><a class="lien-fleche" href="{% url 'public:accueil' %}">Retour au site</a></p>
+</div></section>
+{% endblock %}

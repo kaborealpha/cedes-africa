@@ -1,0 +1,33 @@
+{% extends "espace/base.html" %}{% block titre %}Réponses automatiques{% endblock %}
+{% block contenu %}
+<div class="entete"><div><h1>Réponses automatiques</h1><p>Messages envoyés automatiquement aux participants, sans intervention de votre part.</p></div></div>
+{% if not smtp %}<div class="panneau petit" style="margin-bottom:18px;background:#FFF4DE;border-color:#F5D9A3;color:#7A4D00">Aucun serveur d'envoi d'e-mails n'est encore configuré : les réponses sont générées mais ne partent pas réellement. Voir la rubrique « E-mails » du fichier README.</div>{% endif %}
+
+<div class="panneau petit" style="margin-bottom:18px">
+  <strong>Quand partent ces messages ?</strong>
+  <ul style="margin:8px 0 0;padding-left:18px">
+    <li><strong>Accusé de réception</strong> : immédiatement après chaque inscription sur le site.</li>
+    <li><strong>Confirmation de place</strong> : quand vous passez une inscription au statut « Confirmée » dans l'espace admin.</li>
+    <li><strong>WhatsApp</strong> : {% if wa_api and p.wa_modele_inscription %}un message WhatsApp (modèle « {{ p.wa_modele_inscription }} ») est aussi envoyé après chaque inscription.{% elif wa_api %}indiquez le modèle WhatsApp de confirmation dans <a href="{% url 'espace:parametres' %}">Coordonnées du site</a> pour l'activer.{% else %}disponible une fois l'API WhatsApp Business configurée.{% endif %}</li>
+  </ul>
+</div>
+
+<form method="post" novalidate>{% csrf_token %}
+  {% for modele, form in blocs %}
+  <div class="form-section">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h2>{{ modele.get_code_display }}</h2>
+      <button class="btn btn-sm" type="submit" form="test-{{ modele.code }}">Envoyer un test</button>
+    </div>
+    <p>{{ form.corps.help_text }}</p>
+    <div class="champs">
+      {% include "espace/_champ.html" with f=form.actif plein=1 %}
+      {% include "espace/_champ.html" with f=form.sujet plein=1 %}
+      <div class="champ plein"><label for="{{ form.corps.id_for_label }}">{{ form.corps.label }}</label>{{ form.corps }}{% for e in form.corps.errors %}<div class="erreur">{{ e }}</div>{% endfor %}</div>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="barre-actions"><button class="btn btn-primary">Enregistrer</button></div>
+</form>
+{% for modele, form in blocs %}<form id="test-{{ modele.code }}" method="post" action="{% url 'espace:reponse_test' modele.code %}">{% csrf_token %}</form>{% endfor %}
+{% endblock %}

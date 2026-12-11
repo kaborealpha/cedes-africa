@@ -1,0 +1,13 @@
+{% extends "espace/base.html" %}{% block titre %}Messages{% endblock %}
+{% block contenu %}
+<div class="entete"><div><h1>Messages reçus</h1><p>Demandes envoyées depuis le formulaire de contact du site.</p></div></div>
+{% for m in liste %}
+<div class="panneau" style="margin-bottom:12px;{% if m.traite %}opacity:.65{% endif %}">
+  <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start">
+    <div><strong>{{ m.objet }}</strong><div class="petit muted">{{ m.nom }}{% if m.organisation %} · {{ m.organisation }}{% endif %} · <a href="mailto:{{ m.email }}?subject=Re: {{ m.objet|urlencode }}">{{ m.email }}</a>{% if m.telephone %} · {{ m.telephone }}{% endif %} · {{ m.cree_le|date:"d/m/Y H:i" }}</div></div>
+    <form method="post" action="{% url 'espace:message_traite' m.pk %}">{% csrf_token %}<button class="btn btn-sm">{% if m.traite %}Marquer non traité{% else %}Marquer traité{% endif %}</button></form>
+  </div>
+  <p style="margin:12px 0 0;white-space:pre-line">{{ m.message }}</p>
+</div>
+{% empty %}<div class="panneau vide">Aucun message pour le moment.</div>{% endfor %}
+{% endblock %}

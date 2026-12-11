@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load cedes %}
+{% block titre %}Expertises | CEDES Africa{% endblock %}
+{% block contenu %}
+<section class="page-head"><div class="wrap">
+  <div class="fil"><a href="{% url 'public:accueil' %}">Accueil</a> / Expertises</div>
+  <h1>Expertises</h1>
+  <p>Nos domaines d'intervention couvrent l'ensemble du cycle de la donnée, de la collecte à l'aide à la décision.</p>
+</div></section>
+<section class="section" style="padding-top:30px"><div class="wrap">
+  {% for e in expertises %}
+  <div class="expertise-bloc" id="{{ e.slug }}">
+    <span class="ic-boite ic-grand">{% icone e.icone %}</span>
+    <div><h2>{{ e.titre }}</h2><p>{{ e.court }}</p></div>
+    <div><ul class="liste-check">{% for p in e.points %}<li>{% icone "check" %}<span>{{ p }}</span></li>{% endfor %}</ul></div>
+  </div>
+  {% endfor %}
+</div></section>
+<section class="appel"><div class="wrap">
+  <div><h2>Un besoin précis ?</h2><p>Chaque mission fait l'objet d'une proposition adaptée à votre contexte, à vos délais et à votre budget.</p></div>
+  <a class="btn btn-light" href="{% url 'public:contact' %}">Demander une proposition</a>
+</div></section>
+{% endblock %}

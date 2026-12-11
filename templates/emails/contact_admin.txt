@@ -1,0 +1,8 @@
+Nouveau message reçu via le formulaire de contact.
+
+De : {{ m.nom }} <{{ m.email }}>
+Téléphone : {{ m.telephone|default:"—" }}
+Structure : {{ m.organisation|default:"—" }}
+Objet : {{ m.objet }}
+
+{{ m.message }}
