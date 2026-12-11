@@ -1,14 +1,27 @@
-{% load static cedes %}<!doctype html>
+{% load static cedes seo_tags %}<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block titre %}CEDES Africa | Recherche appliquée, conseil et solutions numériques{% endblock %}</title>
-<meta name="description" content="{% block description %}CEDES Africa accompagne les institutions, les ONG et les entreprises en statistiques, suivi-évaluation, data science, intelligence artificielle et systèmes d'information.{% endblock %}">
-<link rel="icon" href="{% static 'img/icone.png' %}">
+<title>{% block titre %}CEDES Africa | Statistiques, suivi-évaluation et data science en Afrique{% endblock %}</title>
+<meta name="description" content="{% block description %}Cabinet de recherche appliquée et de conseil : statistiques, enquêtes, suivi-évaluation, data science, IA et systèmes d'information. Formations Excel, KoboToolbox, Power BI au Burkina Faso et en ligne.{% endblock %}">
+<link rel="canonical" href="{{ url_canonique }}">
+<meta name="robots" content="{% block robots %}index, follow, max-image-preview:large{% endblock %}">
+{% if parametres.google_verification %}<meta name="google-site-verification" content="{{ parametres.google_verification }}">{% endif %}
+<meta property="og:site_name" content="CEDES Africa">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:url" content="{{ url_canonique }}">
+<meta property="og:image" content="{% block og_image %}{{ site_racine }}{% static 'img/partage-cedes-africa.png' %}{% endblock %}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A2A5E">
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
+<link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/site.css' %}">
+{% jsonld_site %}
+{% block donnees_structurees %}{% endblock %}
 </head>
 <body>
 <div class="topbar">
@@ -20,7 +33,7 @@
 {% with u=request.resolver_match.url_name %}
 <header class="header">
   <div class="wrap">
-    <a class="brand" href="{% url 'public:accueil' %}"><img src="{% static 'img/logo-cedes-africa.png' %}" alt="CEDES Africa, Center for Data, Evaluation and Digital Systems" width="193" height="58"></a>
+    <a class="brand" href="{% url 'public:accueil' %}"><img src="{% static 'img/logo-cedes-africa-web.png' %}" alt="CEDES Africa, Center for Data, Evaluation and Digital Systems" width="193" height="58"></a>
     <button class="burger" aria-label="Menu" onclick="document.querySelector('.nav').classList.toggle('ouvert')"><span></span><span></span><span></span></button>
     <nav class="nav">
       <a href="{% url 'public:accueil' %}" {% if u == 'accueil' %}class="actif"{% endif %}>Accueil</a>
@@ -37,7 +50,7 @@
 <footer class="footer">
   <div class="wrap">
     <div>
-      <a class="footer-logo" href="{% url 'public:accueil' %}"><img src="{% static 'img/logo-cedes-africa.png' %}" alt="CEDES Africa"></a>
+      <a class="footer-logo" href="{% url 'public:accueil' %}"><img src="{% static 'img/logo-cedes-africa-web.png' %}" alt="CEDES Africa"></a>
       <p>Cabinet de recherche appliquée, de conseil stratégique et de solutions numériques au service de la décision publique et privée.</p>
     </div>
     <div>

@@ -26,6 +26,9 @@ class Parametres(models.Model):
                                              help_text="Nom du modèle approuvé par Meta. Variables : {{1}} prénom, "
                                                        "{{2}} activité, {{3}} dates, {{4}} référence.")
     wa_langue = models.CharField("Langue des modèles WhatsApp", max_length=10, default="fr")
+    google_verification = models.CharField(
+        "Code de vérification Google Search Console", max_length=120, blank=True,
+        help_text="Search Console › Ajouter une propriété › Balise HTML : copiez uniquement la valeur de content=\"…\".")
 
     class Meta:
         verbose_name = "paramètres du site"

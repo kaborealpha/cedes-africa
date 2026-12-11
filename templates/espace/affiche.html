@@ -1,110 +1,117 @@
 {% extends "espace/base.html" %}{% load static cedes %}{% block titre %}Affiche : {{ a.titre }}{% endblock %}
 {% block contenu %}
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Poppins:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet" crossorigin="anonymous">
 <style>
   .editeur{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;align-items:start}
   .reglages{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 18px 20px;position:sticky;top:20px}
-  .reglages .champ{margin-bottom:13px}
-  .reglages textarea{min-height:76px}
+  .reglages .champ{margin-bottom:12px}
+  .reglages .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .reglages .cases label{display:flex;gap:8px;align-items:center;font-weight:500;margin-bottom:6px;font-size:14.5px}
   .apercu-boite{background:#E9ECF1;border-radius:10px;padding:18px;display:flex;justify-content:center}
   .apercu{position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(16,27,48,.18)}
-  .echelle{transform-origin:top left;position:absolute;top:0;left:0}
+  .echelle{transform-origin:top left;position:absolute;top:0;left:0;width:1080px;height:1080px}
   .avertissement{background:#FFF4DE;border:1px solid #F5D9A3;color:#7A4D00;border-radius:8px;padding:10px 13px;font-size:14px;margin-bottom:14px}
 
-  /* ===== Affiche ===== */
-  .poster{--bg:#F4F6FA;--txt:#0A2A5E;--muted:#4A5872;--boite:#0A2A5E;--boite-txt:#fff;--accent:#E3A008;--vert:#12B33E;
-    --carte:#fff;--carte-txt:#0F1B33;--ligne:#DCE2EC;--ic-bg:#E3A008;--ic-txt:#fff;--pied:#0A2A5E;--pied-txt:#fff;
-    position:relative;overflow:hidden;background:var(--bg);color:var(--txt);font-family:"Source Sans 3","Segoe UI",Arial,sans-serif}
-  .poster.t-bleu{--bg:#0A2A5E;--txt:#fff;--muted:#C5D3EA;--boite:#fff;--boite-txt:#0A2A5E;--accent:#F2B632;--carte:#123A78;
-    --carte-txt:#fff;--ligne:#25508F;--ic-bg:#F2B632;--ic-txt:#0A2A5E;--pied:#061B3F;--pied-txt:#fff}
-  .poster.t-vert{--bg:#F3F8F4;--txt:#0B3B24;--muted:#45604F;--boite:#0B6B3A;--boite-txt:#fff;--accent:#0047D6;--carte:#fff;
-    --carte-txt:#0B3B24;--ligne:#D3E6D9;--ic-bg:#0B6B3A;--ic-txt:#fff;--pied:#0B6B3A;--pied-txt:#fff}
-  .poster .p-grille{position:absolute;inset:0;opacity:.5;background-image:linear-gradient(var(--ligne) 1px,transparent 1px),linear-gradient(90deg,var(--ligne) 1px,transparent 1px);background-size:90px 30px;opacity:.35}
-  .poster .p-bande{position:absolute;left:0;top:0;bottom:0;width:44px;
-    background:repeating-linear-gradient(180deg,transparent 0 34px,rgba(255,255,255,.85) 34px 38px,transparent 38px 72px),
-               repeating-linear-gradient(45deg,#E3A008 0 10px,#0A2A5E 10px 20px,#12B33E 20px 30px,#0A2A5E 30px 40px)}
-  .poster .p-bande::after{content:"";position:absolute;right:0;top:0;bottom:0;width:6px;background:var(--accent)}
-  .poster .p-contenu{position:relative;height:100%;display:flex;flex-direction:column;padding:52px 60px 0 100px}
-  .poster .p-tete{display:flex;justify-content:space-between;align-items:center}
-  .poster .p-logo{background:#fff;border-radius:14px;padding:10px 16px}
-  .poster .p-logo img{height:84px;width:auto;display:block}
-  .poster .p-badge{font-family:Montserrat,sans-serif;font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:3px solid var(--accent);border-radius:40px;padding:10px 24px}
-  .poster .p-org{font-family:Montserrat,sans-serif;font-weight:700;font-size:30px;margin:38px 0 14px;color:var(--txt)}
-  .poster .p-org b{color:var(--vert)}
-  .poster .p-titre{font-family:Montserrat,sans-serif;font-weight:800;font-size:64px;line-height:1.08;letter-spacing:-.02em;margin:0;background:var(--boite);color:var(--boite-txt);border-radius:26px;padding:26px 34px 30px}
-  .poster .p-titre.long{font-size:50px}
-  .poster .p-accroche{font-size:25px;line-height:1.4;color:var(--muted);margin:22px 0 0}
-  .poster .p-corps{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;margin-top:34px;flex:1;min-height:0}
-  .poster .p-infos{display:flex;flex-direction:column;gap:20px}
-  .poster .p-info{display:flex;gap:18px;align-items:flex-start}
-  .poster .p-ic{flex:0 0 58px;height:58px;border-radius:16px;background:var(--ic-bg);color:var(--ic-txt);display:grid;place-items:center}
-  .poster .p-ic .ic{width:30px;height:30px;stroke-width:2}
-  .poster .p-info small{display:block;font-family:Montserrat,sans-serif;font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
-  .poster .p-info strong{display:block;font-size:26px;font-weight:600;line-height:1.25;color:var(--txt)}
-  .poster .p-info span{display:block;font-size:19px;color:var(--muted);line-height:1.3;margin-top:2px}
-  .poster .p-prog{background:var(--carte);color:var(--carte-txt);border-radius:24px;border:4px solid var(--accent);padding:26px 28px;align-self:start}
-  .poster .p-prog h4{font-family:Montserrat,sans-serif;font-size:24px;font-weight:700;margin:0 0 14px;color:var(--carte-txt)}
-  .poster .p-prog li{display:flex;gap:12px;align-items:flex-start;font-size:22px;line-height:1.3;margin-bottom:12px;list-style:none}
-  .poster .p-prog ul{padding:0;margin:0}
-  .poster .p-prog .ic{width:26px;height:26px;color:var(--vert);stroke-width:2.6;margin-top:2px}
-  .poster .p-pied{display:flex;align-items:center;gap:26px;margin:30px 0 34px}
-  .poster .p-contact{flex:1;display:flex;border-radius:22px;overflow:hidden}
-  .poster .p-contact .l{background:var(--boite);color:var(--boite-txt);font-family:Montserrat,sans-serif;font-weight:700;font-size:23px;padding:20px 24px;display:flex;align-items:center;gap:12px;line-height:1.15}
-  .poster .p-contact .l .ic{width:32px;height:32px}
-  .poster .p-contact .n{background:var(--carte);color:var(--carte-txt);flex:1;padding:16px 22px;font-weight:700;font-size:27px;line-height:1.35;display:flex;flex-direction:column;justify-content:center}
-  .poster .p-contact .n em{font-style:normal;font-size:19px;font-weight:600;color:var(--accent)}
-  .poster .p-qr{flex:0 0 auto;text-align:center}
-  .poster .p-qr .q{width:150px;height:150px;background:#fff;padding:10px;border-radius:14px;border:3px solid var(--txt)}
-  .poster .p-qr .q svg{width:100%;height:100%;display:block}
-  .poster .p-qr .q path{fill:#0A2A5E}
-  .poster .p-qr small{display:block;font-size:16px;font-weight:600;margin-top:6px;color:var(--txt)}
-  .poster .p-footer{position:absolute;left:44px;right:0;bottom:0;background:var(--pied);color:var(--pied-txt);text-align:center;font-family:Montserrat,sans-serif;font-weight:600;font-size:19px;padding:17px 20px;letter-spacing:.01em}
-  .poster .p-contenu{padding-bottom:64px}
-  /* formats */
-  .poster.f-portrait .p-titre{font-size:70px}.poster.f-portrait .p-titre.long{font-size:54px}
-  .poster.f-portrait .p-corps{margin-top:44px}
-  .poster.f-story .p-contenu{padding:80px 64px 70px 104px}
-  .poster.f-story .p-titre{font-size:78px}.poster.f-story .p-titre.long{font-size:60px}
-  .poster.f-story .p-org{font-size:36px;margin-top:70px}
-  .poster.f-story .p-accroche{font-size:29px}
-  .poster.f-story .p-corps{grid-template-columns:1fr;gap:40px;margin-top:50px}
-  .poster.f-story .p-info strong{font-size:30px}
-  .poster.f-story .p-qr .q{width:200px;height:200px}
-  .poster .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
-  .poster .p-corps{align-content:center}
-  /* carré : mise en page resserrée pour tenir dans 1080 px */
-  .poster.f-carre .p-contenu{padding-top:44px}
-  .poster.f-carre .p-logo img{height:74px}
-  .poster.f-carre .p-org{font-size:27px;margin:24px 0 12px}
-  .poster.f-carre .p-titre{font-size:54px;padding:22px 30px 24px;border-radius:22px}
-  .poster.f-carre .p-titre.long{font-size:44px}
-  .poster.f-carre .p-accroche{font-size:21px;margin-top:16px}
-  .poster.f-carre .p-corps{margin-top:24px;gap:28px}
-  .poster.f-carre .p-infos{gap:14px}
-  .poster.f-carre .p-ic{flex-basis:50px;height:50px;border-radius:14px}
-  .poster.f-carre .p-ic .ic{width:26px;height:26px}
-  .poster.f-carre .p-info small{font-size:16px}
-  .poster.f-carre .p-info strong{font-size:23px}
-  .poster.f-carre .p-info span{font-size:17px}
-  .poster.f-carre .p-prog{padding:20px 24px}
-  .poster.f-carre .p-prog h4{font-size:22px;margin-bottom:10px}
-  .poster.f-carre .p-prog li{font-size:20px;margin-bottom:9px}
-  .poster.f-carre .p-pied{margin:18px 0 22px}
-  .poster.f-carre .p-contact .n{font-size:25px}
-  .poster.f-carre .p-qr .q{width:128px;height:128px;padding:8px}
-  .poster.f-carre .p-qr small{font-size:15px}
-  /* story : contenu agrandi et centré verticalement */
-  .poster.f-story .p-corps{align-content:center}
-  .poster.f-story .p-infos{gap:28px}
-  .poster.f-story .p-ic{flex-basis:72px;height:72px;border-radius:18px}
-  .poster.f-story .p-ic .ic{width:36px;height:36px}
-  .poster.f-story .p-info small{font-size:21px}
-  .poster.f-story .p-info strong{font-size:34px}
-  .poster.f-story .p-info span{font-size:22px}
-  .poster.f-story .p-prog{padding:32px 34px}
-  .poster.f-story .p-prog h4{font-size:30px}
-  .poster.f-story .p-prog li{font-size:27px;margin-bottom:14px}
-  .poster.f-story .p-contact .n{font-size:30px}
+  /* ===================== AFFICHE (format de référence 1080 × 1080) ===================== */
+  .pa{--navy:#0A2E5C;--teal:#14A37F;--gold:#E3A008;--xl:#21A366;--xl-d:#107C41;--slate:#5B6B7F;--bg:#EEF2F6;
+    position:relative;width:1080px;height:1080px;overflow:hidden;background:var(--bg);color:var(--navy);
+    font-family:Poppins,'Segoe UI',Arial,sans-serif;line-height:1.4}
+  .pa *{box-sizing:border-box;margin:0;padding:0}
+  .pa .strip{position:absolute;left:0;top:0;bottom:0;width:46px;
+    background:repeating-linear-gradient(180deg,transparent 0 34px,rgba(255,255,255,.9) 34px 38px,transparent 38px 72px),
+               repeating-linear-gradient(45deg,var(--gold) 0 10px,var(--navy) 10px 20px,var(--teal) 20px 30px,var(--navy) 30px 40px)}
+  .pa .strip::after{content:"";position:absolute;right:0;top:0;bottom:0;width:6px;background:var(--gold)}
+  .pa .wm{position:absolute;inset:0 0 0 46px;opacity:.5;
+    background-image:linear-gradient(rgba(10,46,92,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(10,46,92,.06) 1px,transparent 1px);
+    background-size:90px 30px}
+  .pa .wm span{position:absolute;font-family:Montserrat;font-weight:900;color:rgba(10,46,92,.05);line-height:1}
+  .pa .content{position:relative;padding:34px 46px 0 84px;height:100%;display:flex;flex-direction:column}
+  .pa .tete{display:flex;justify-content:space-between;align-items:flex-start}
+  .pa .org .name{font-family:Montserrat;font-weight:900;font-size:58px;letter-spacing:-1px;line-height:1}
+  .pa .org .name em{font-style:normal;color:var(--teal)}
+  .pa .org .verb{font-family:Montserrat;font-weight:700;font-size:44px;line-height:1.1;margin-left:120px}
+  .pa .logo{width:340px;height:auto;margin-top:-6px}
+  .pa .corps{display:grid;grid-template-columns:530px minmax(0,1fr);gap:30px;margin-top:24px;padding:0}
+  .pa .corps>div{min-width:0}
+  .pa .gauche{display:flex;flex-direction:column;justify-content:space-between}
+  .pa .titre{background:var(--navy);color:#fff;border-radius:30px;padding:20px 30px 22px;text-align:center;font-family:Montserrat;font-weight:800;line-height:1.08;box-shadow:0 10px 24px rgba(10,46,92,.18)}
+  .pa .titre .l2{letter-spacing:-1px}
+  .pa .titre .l2 b{color:#33C481;font-weight:900}
+  .pa .infos{display:flex;flex-direction:column;gap:18px}
+  .pa .it{display:flex;gap:18px;align-items:flex-start}
+  .pa .ico{flex:0 0 58px;height:58px;border-radius:16px;background:var(--gold);display:grid;place-items:center}
+  .pa .ico svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .pa .it h4{font-family:Montserrat;font-weight:800;font-size:26px;line-height:1.05;letter-spacing:.5px;color:var(--navy)}
+  .pa .it p{font-weight:600;font-size:21px;color:var(--slate);line-height:1.25;margin-top:2px}
+  .pa .it p.nm{font-family:Montserrat;font-weight:800;font-size:23px;color:var(--navy)}
+  .pa .it p.role{font-style:italic;font-weight:500;font-size:17.5px;margin-top:3px}
+  .pa .contact{display:flex;align-items:center;border-radius:22px;overflow:hidden;box-shadow:0 8px 20px rgba(10,46,92,.15)}
+  .pa .contact .lab{background:var(--navy);color:#fff;font-family:Montserrat;font-weight:800;font-size:23px;padding:22px;line-height:1.1}
+  .pa .contact .num{background:#fff;flex:1;padding:12px 20px;font-weight:700;font-size:25px;line-height:1.35}
+
+  /* cadre illustration */
+  .pa .frame{border:7px solid var(--gold);border-radius:38px;padding:10px;background:#fff;box-shadow:0 14px 30px rgba(10,46,92,.18)}
+  .pa .win{border-radius:26px;overflow:hidden;background:#fff;border:1px solid #D7DEE7}
+  .pa .bar{background:var(--xl-d);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;font-family:Montserrat;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden}
+  .pa .bar.bleu{background:#0A4FA3}.pa .bar.marine{background:var(--navy)}
+  .pa .bar .x{flex:0 0 26px;width:26px;height:26px;border-radius:6px;background:#fff;color:var(--xl-d);display:grid;place-items:center;font-weight:900;font-size:16px}
+  .pa .bar.bleu .x{color:#0A4FA3}.pa .bar.marine .x{color:var(--navy)}
+  .pa .bar .x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .pa .bar .dots{margin-left:auto;display:flex;gap:6px}.pa .bar .dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.55)}
+  .pa .tabs{display:flex;gap:16px;padding:7px 14px;background:#F3F6F9;border-bottom:1px solid #E2E8F0;font-size:12px;font-weight:600;color:#475569}
+  .pa .tabs .on{color:var(--xl-d);border-bottom:2px solid var(--xl-d)}
+  .pa .tabs.bleu .on{color:#0A4FA3;border-color:#0A4FA3}.pa .tabs.marine .on{color:var(--navy);border-color:var(--navy)}
+  .pa .fx{display:flex;align-items:center;font-family:'JetBrains Mono',Consolas,monospace;font-size:12.5px;border-bottom:1px solid #E2E8F0}
+  .pa .fx b{padding:7px 10px;background:#F3F6F9;color:#475569;border-right:1px solid #E2E8F0}
+  .pa .fx i{padding:7px 10px;color:var(--xl-d);font-weight:700;border-right:1px solid #E2E8F0}
+  .pa .fx span{padding:7px 10px;white-space:nowrap;overflow:hidden;color:#1F2937}
+  .pa .fx .f{color:var(--xl-d);padding:0}
+  .pa .sheet{padding:14px 14px 16px;background:#fff}
+  .pa .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pa .kpis{margin:0}
+  .pa .kpi{background:#F3F6F9;border-radius:10px;padding:8px 10px;border:0;border-left:3px solid var(--teal)}
+  .pa .kpi small{display:block;font-size:10.5px;color:var(--slate);font-weight:600;line-height:1.3}
+  .pa .kpi strong{font-family:Montserrat;font-size:19px;font-weight:800;color:var(--navy)}
+  .pa .kpi strong.up{color:var(--xl)}
+  .pa .charts{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin-top:10px}
+  .pa .card{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:8px}
+  .pa .card small{font-size:10.5px;font-weight:700;color:var(--slate);letter-spacing:.5px}
+  .pa table{width:100%;border-collapse:collapse;margin-top:10px;font-size:11.5px}
+  .pa th{background:var(--navy);color:#fff;font-weight:600;padding:5px 6px;text-align:left;font-size:11.5px;text-transform:none;letter-spacing:0;border:0}
+  .pa td{padding:4px 6px;border-bottom:1px solid #E2E8F0;color:#334155;vertical-align:middle}
+  .pa tr:last-child td{border-bottom:1px solid #E2E8F0}
+  .pa td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .pa td .g{display:inline-block;height:7px;border-radius:4px;background:var(--xl)}
+  .pa .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .pa .chips span{font-size:11.5px;font-weight:700;color:var(--navy);background:rgba(227,160,8,.16);border:1px solid rgba(227,160,8,.55);padding:4px 10px;border-radius:20px}
+  /* collecte mobile */
+  .pa .collecte{display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:start}
+  .pa .tel{border:5px solid #1F2937;border-radius:22px;background:#1F2937;padding:4px 3px 8px;box-shadow:0 6px 14px rgba(16,27,48,.2)}
+  .pa .tel .ecran{background:#F3F6F9;border-radius:15px;overflow:hidden;height:300px}
+  .pa .tel .eh{background:#0A4FA3;color:#fff;font-size:10.5px;font-weight:700;padding:8px 9px 6px}
+  .pa .tel .prog{height:4px;background:#C9D8EE}.pa .tel .prog i{display:block;height:100%;width:62%;background:#F2B632}
+  .pa .tel .q{background:#fff;margin:6px 7px 0;border-radius:8px;padding:6px 7px;font-size:9.5px;line-height:1.35;color:#1F2937}
+  .pa .tel .q b{display:block;font-size:9.5px;color:#0A2E5C;margin-bottom:3px}
+  .pa .tel .r{display:flex;align-items:center;gap:5px;margin-top:2px;color:#475569}
+  .pa .tel .r i{width:9px;height:9px;border-radius:50%;border:1.5px solid #94A3B8;display:inline-block}
+  .pa .tel .r i.on{border-color:#0A4FA3;background:radial-gradient(#0A4FA3 0 2.5px,#fff 3px)}
+  .pa .tel .champ-t{border:1px solid #CBD5E1;border-radius:5px;padding:3px 6px;margin-top:2px;color:#0A2E5C;font-weight:600}
+  .pa .tel .btn-e{margin:7px 7px 0;background:#21A366;color:#fff;text-align:center;font-weight:700;font-size:10px;border-radius:7px;padding:6px}
+  .pa .stats{display:flex;flex-direction:column;gap:8px}
+  .pa .stats .kpi strong{font-size:20px}
+  /* bas de colonne droite */
+  .pa .reg{display:flex;align-items:center;gap:12px;margin-top:18px;justify-content:flex-end}
+  .pa .reg .phone svg{width:46px;height:70px;display:block}
+  .pa .reg .txt{font-weight:700;font-size:17px;line-height:1.3;text-align:center;color:var(--navy)}
+  .pa .reg .txt svg{display:block;margin:6px auto 0}
+  .pa .qr{width:146px;height:146px;flex:0 0 146px;background:#fff;padding:9px;border-radius:12px;border:3px solid var(--navy)}
+  .pa .qr svg{width:100%;height:100%;display:block}
+  .pa .qr path{fill:#0A2E5C}
+  .pa .tag{margin-top:auto;margin-bottom:14px;text-align:center;font-family:Montserrat;font-weight:800;font-size:23px;letter-spacing:1px}
+  .pa .tag i{font-style:normal;color:var(--gold)}
+  .pa .pied{margin:0 -46px 0 -84px;padding:18px 46px 18px 84px;background:var(--navy);display:flex;align-items:center;justify-content:center}
+  .pa .pied .dom{display:flex;gap:10px;flex-wrap:nowrap;justify-content:center}
+  .pa .pied .dom span{font-size:15px;font-weight:600;color:#fff;padding:6px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.35);white-space:nowrap}
   @media (max-width:1100px){.editeur{grid-template-columns:1fr}.reglages{position:static}}
 </style>
 
@@ -115,63 +122,157 @@
     <button class="btn btn-primary" id="btn-telecharger" type="button">Télécharger en PNG</button>
   </div>
 </div>
-{% if url_locale %}<div class="avertissement">Le QR code pointe vers l'adresse locale du site ({{ lien }}). Une fois le site en ligne, indiquez son adresse publique dans <a href="{% url 'espace:parametres' %}">Coordonnées du site</a> pour que le QR code fonctionne sur les téléphones.</div>{% endif %}
+{% if url_locale %}<div class="avertissement">Le QR code pointe vers {{ lien }}. Renseignez l'adresse publique du site dans <a href="{% url 'espace:parametres' %}">Coordonnées du site</a> pour qu'il fonctionne sur les téléphones.</div>{% endif %}
 <div id="etat" class="flash" style="display:none"></div>
 
 <div class="editeur">
-  <form class="reglages" method="get" id="reglages">
-    <div class="champ"><label>Format</label><select name="format" onchange="this.form.submit()">{% for k, v in formats.items %}<option value="{{ k }}" {% if o.format == k %}selected{% endif %}>{{ v.0 }}</option>{% endfor %}</select></div>
-    <div class="champ"><label>Thème de couleurs</label><select name="theme" onchange="this.form.submit()">{% for k, v in themes.items %}<option value="{{ k }}" {% if o.theme == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
-    <div class="champ"><label>Titre</label><input type="text" name="titre" value="{{ o.titre }}"></div>
-    <div class="champ"><label>Accroche</label><textarea name="accroche">{{ o.accroche }}</textarea></div>
-    <div class="champ"><label>Mention dans le bloc contact</label><input type="text" name="mention" value="{{ o.mention }}"></div>
-    <div class="champ cases"><label style="font-weight:600;margin-bottom:8px">Éléments affichés</label>
-      <input type="hidden" name="qr" value="0"><input type="hidden" name="formateur" value="0"><input type="hidden" name="programme" value="0"><input type="hidden" name="tarif" value="0">
+  <form class="reglages" method="get">
+    <div class="champ"><label>Titre : première ligne</label><input type="text" name="l1" value="{{ o.l1 }}"></div>
+    <div class="champ"><label>Titre : deuxième ligne</label><input type="text" name="l2" value="{{ o.l2 }}"></div>
+    <div class="champ"><label>Mot en vert (dans la 2e ligne)</label><input type="text" name="mot" value="{{ o.mot }}"></div>
+    <div class="champ"><label>Lieu</label><input type="text" name="lieu" value="{{ o.lieu }}"></div>
+    <div class="duo">
+      <div class="champ"><label>Date</label><input type="text" name="date" value="{{ o.date }}"></div>
+      <div class="champ"><label>Horaire</label><input type="text" name="horaire" value="{{ o.horaire }}"></div>
+    </div>
+    <div class="champ"><label>Illustration</label><select name="illustration" onchange="this.form.submit()">{% for k, v in illustrations.items %}<option value="{{ k }}" {% if o.illustration == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="champ"><label>Étiquettes de l'illustration</label><input type="text" name="etiquettes" value="{{ o.etiquettes }}"><div class="aide">Séparées par des virgules (6 au maximum).</div></div>
+    <div class="champ cases">
+      <input type="hidden" name="formateur" value="0"><input type="hidden" name="qr" value="0">
+      <label><input type="checkbox" name="formateur" value="1" {% if o.formateur %}checked{% endif %} onchange="this.form.submit()"> Afficher le formateur</label>
       <label><input type="checkbox" name="qr" value="1" {% if o.qr %}checked{% endif %} onchange="this.form.submit()"> QR code d'inscription</label>
-      <label><input type="checkbox" name="programme" value="1" {% if o.programme %}checked{% endif %} onchange="this.form.submit()"> Programme</label>
-      <label><input type="checkbox" name="formateur" value="1" {% if o.formateur %}checked{% endif %} onchange="this.form.submit()"> Formateur</label>
-      <label><input type="checkbox" name="tarif" value="1" {% if o.tarif %}checked{% endif %} onchange="this.form.submit()"> Tarif</label>
     </div>
     <button class="btn" type="submit" style="width:100%;justify-content:center">Mettre à jour l'aperçu</button>
-    <p class="petit muted" style="margin:12px 0 0">Les dates, horaires, lieu et programme proviennent de la fiche de l'activité. <a href="{% url 'espace:activite_modifier' a.pk %}">Modifier l'activité</a></p>
+    <p class="petit muted" style="margin:12px 0 0">Les valeurs proposées viennent de la fiche de l'activité. <a href="{% url 'espace:affiche' a.pk %}">Réinitialiser</a> · <a href="{% url 'espace:activite_modifier' a.pk %}">Modifier l'activité</a></p>
   </form>
 
   <div class="apercu-boite">
     <div class="apercu" id="apercu">
-      <div class="echelle" id="echelle" style="width:{{ w }}px;height:{{ h }}px">
-        <div class="poster f-{{ o.format }} t-{{ o.theme }}" id="poster" style="width:{{ w }}px;height:{{ h }}px">
-          <div class="p-grille"></div><div class="p-bande"></div>
-          <div class="p-contenu">
-            <div class="p-tete">
-              <div class="p-logo"><img src="{% static 'img/logo-cedes-africa.png' %}" alt="CEDES Africa"></div>
-              <span class="p-badge">{{ a.get_type_display }}</span>
-            </div>
-            <div class="p-org">CEDES <b>Africa</b> organise</div>
-            <h1 class="p-titre{% if o.titre|length > 38 %} long{% endif %}">{{ o.titre }}</h1>
-            {% if o.accroche %}<p class="p-accroche">{{ o.accroche }}</p>{% endif %}
-
-            <div class="p-corps"{% if not o.programme or not modules %} style="grid-template-columns:1fr"{% endif %}>
-              <div class="p-infos">
-                <div class="p-info"><div class="p-ic">{% icone "calendar" %}</div><div><small>Date</small><strong>{{ a|periode }}</strong></div></div>
-                {% if a.horaire %}<div class="p-info"><div class="p-ic">{% icone "clock" %}</div><div><small>Horaire</small><strong>{{ a.horaire }}</strong></div></div>{% endif %}
-                <div class="p-info"><div class="p-ic">{% if a.modalite == 'en_ligne' %}{% icone "video" %}{% else %}{% icone "map-pin" %}{% endif %}</div><div><small>Lieu</small><strong>{% if a.lieu %}{% if a.modalite == 'en_ligne' %}En ligne sur {{ a.lieu }}{% else %}{{ a.lieu }}{% endif %}{% else %}{{ a.get_modalite_display }}{% endif %}</strong></div></div>
-                {% if o.formateur and a.formateur %}<div class="p-info"><div class="p-ic">{% icone "user" %}</div><div><small>Formateur</small><strong>{{ a.formateur }}</strong>{% if a.formateur_titre %}<span>{{ a.formateur_titre }}</span>{% endif %}</div></div>{% endif %}
-                {% if o.tarif and a.tarif is not None %}<div class="p-info"><div class="p-ic">{% icone "banknote" %}</div><div><small>Participation</small><strong>{{ a.tarif|fcfa }}</strong></div></div>{% endif %}
-              </div>
-              {% if o.programme and modules %}
-              <div class="p-prog"><h4>Au programme</h4><ul>{% for m in modules %}<li>{% icone "check" %}<span>{{ m.titre }}</span></li>{% endfor %}</ul></div>
-              {% endif %}
-            </div>
-
-            <div class="p-pied">
-              <div class="p-contact">
-                <div class="l">{% icone "phone" %}<span>Inscriptions</span></div>
-                <div class="n">{% if parametres.telephone %}<span>{{ parametres.telephone }}</span>{% endif %}{% if parametres.telephone_2 %}<span>{{ parametres.telephone_2 }}</span>{% endif %}{% if o.mention %}<em>{{ o.mention }}</em>{% endif %}</div>
-              </div>
-              {% if o.qr %}<div class="p-qr"><div class="q">{{ qr_svg|safe }}</div><small>Scannez pour vous inscrire</small></div>{% endif %}
-            </div>
+      <div class="echelle" id="echelle">
+        <div class="pa" id="poster">
+          <div class="strip"></div>
+          <div class="wm">
+            <span style="font-size:260px;left:20px;top:560px">Σ</span>
+            <span style="font-size:200px;left:470px;top:700px;font-style:italic">fx</span>
+            <span style="font-size:150px;left:820px;top:90px">%</span>
           </div>
-          <div class="p-footer">Statistiques · Suivi-évaluation · Data science · Intelligence artificielle · Systèmes d'information</div>
+          <div class="content">
+            <div class="tete">
+              <div class="org"><div class="name">CEDES <em>AFRICA</em></div><div class="verb">organise</div></div>
+              <img class="logo" src="{% static 'img/logo-cedes-africa.png' %}" alt="CEDES Africa">
+            </div>
+
+            <div class="corps">
+              <div class="gauche">
+                <div class="titre">
+                  <div class="l1" style="font-size:{{ o.t1 }}px">{{ o.l1 }}</div>
+                  <div class="l2" style="font-size:{{ o.t2 }}px">{{ o.avant }}{% if o.vert %}<b>{{ o.vert }}</b>{% endif %}{{ o.apres }}</div>
+                </div>
+                <div class="infos">
+                  <div class="it"><div class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></div><div><h4>LIEU</h4><p>{{ o.lieu }}</p></div></div>
+                  <div class="it"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M8 17.5h2M12 17.5h2"/></svg></div><div><h4>DATE</h4><p>{{ o.date }}</p></div></div>
+                  {% if o.horaire %}<div class="it"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2.5"/></svg></div><div><h4>HORAIRE</h4><p>{{ o.horaire }}</p></div></div>{% endif %}
+                  {% if o.formateur and a.formateur %}<div class="it"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5"/></svg></div><div><h4>FORMATEUR</h4><p class="nm">{{ a.formateur }}</p>{% if a.formateur_titre %}<p class="role">{{ a.formateur_titre }}</p>{% endif %}</div></div>{% endif %}
+                </div>
+                <div class="contact">
+                  <div class="lab">Numéros à<br>contacter</div>
+                  <div class="num">{% if parametres.telephone %}{{ parametres.telephone }}{% endif %}{% if parametres.telephone_2 %}<br>{{ parametres.telephone_2 }}{% endif %}</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="frame"><div class="win">
+                {% if illu == "excel" %}
+                  <div class="bar"><div class="x">X</div>Suivi_Projets_{{ a.date_debut|date:"Y" }}.xlsx<div class="dots"><i></i><i></i><i></i></div></div>
+                  <div class="tabs"><span>Accueil</span><span>Insertion</span><span class="on">Données</span><span>Formules</span></div>
+                  <div class="fx"><b>D4</b><i>fx</i><span>=<span class="f">SOMME.SI.ENS</span>(C:C;B:B;"Centre")</span></div>
+                  <div class="sheet">
+                    <div class="kpis">
+                      <div class="kpi"><small>Réalisation</small><strong>87 %</strong></div>
+                      <div class="kpi"><small>Budget exécuté</small><strong>74 %</strong></div>
+                      <div class="kpi"><small>Évolution</small><strong class="up">▲ 12 %</strong></div>
+                    </div>
+                    <div class="charts">
+                      <div class="card"><small>INDICATEURS PAR TRIMESTRE</small>
+                        <svg viewBox="0 0 200 92" width="100%"><g stroke="#E2E8F0"><line x1="0" y1="22" x2="200" y2="22"/><line x1="0" y1="50" x2="200" y2="50"/><line x1="0" y1="78" x2="200" y2="78"/></g>
+                          <g fill="#21A366"><rect x="12" y="52" width="22" height="34" rx="3" opacity=".55"/><rect x="58" y="40" width="22" height="46" rx="3" opacity=".7"/><rect x="104" y="30" width="22" height="56" rx="3" opacity=".85"/><rect x="150" y="12" width="22" height="74" rx="3"/></g>
+                          <polyline points="23,46 69,34 115,24 161,6" fill="none" stroke="#E3A008" stroke-width="2.5" stroke-linecap="round"/>
+                          <g fill="#E3A008"><circle cx="23" cy="46" r="3"/><circle cx="69" cy="34" r="3"/><circle cx="115" cy="24" r="3"/><circle cx="161" cy="6" r="4"/></g></svg></div>
+                      <div class="card"><small>RÉPARTITION</small>
+                        <svg viewBox="0 0 100 92" width="100%"><g transform="translate(50,48) rotate(-90)" fill="none" stroke-width="16"><circle r="30" stroke="#0A2E5C" stroke-dasharray="85 189"/><circle r="30" stroke="#21A366" stroke-dasharray="58 189" stroke-dashoffset="-85"/><circle r="30" stroke="#E3A008" stroke-dasharray="46 189" stroke-dashoffset="-143"/></g>
+                          <text x="50" y="53" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="14" fill="#0A2E5C">TCD</text></svg></div>
+                    </div>
+                    <table><tr><th>Région</th><th style="text-align:right">Budget</th><th>Taux</th></tr>
+                      <tr><td>Centre</td><td class="n">12 450 000</td><td><span class="g" style="width:62px"></span></td></tr>
+                      <tr><td>Hauts-Bassins</td><td class="n">9 870 000</td><td><span class="g" style="width:48px"></span></td></tr>
+                      <tr><td>Nord</td><td class="n">7 320 000</td><td><span class="g" style="width:36px"></span></td></tr></table>
+                    {% if chips %}<div class="chips">{% for c in chips %}<span>{{ c }}</span>{% endfor %}</div>{% endif %}
+                  </div>
+                {% elif illu == "collecte" %}
+                  <div class="bar bleu"><div class="x"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></div>Enquete_Menages_{{ a.date_debut|date:"Y" }}<div class="dots"><i></i><i></i><i></i></div></div>
+                  <div class="tabs bleu"><span>Formulaire</span><span class="on">Données</span><span>Carte</span><span>Rapports</span></div>
+                  <div class="sheet">
+                    <div class="collecte">
+                      <div class="tel"><div class="ecran">
+                        <div class="eh">Enquête ménages</div><div class="prog"><i></i></div>
+                        <div class="q"><b>Q1. Région</b><div class="r"><i class="on"></i>Centre</div><div class="r"><i></i>Hauts-Bassins</div><div class="r"><i></i>Nord</div></div>
+                        <div class="q"><b>Q2. Taille ménage</b><div class="champ-t">6</div></div>
+                        <div class="q"><b>Q3. Position GPS</b><div class="champ-t">12.37 ; -1.52 ✓</div></div>
+                        <div class="btn-e">Envoyer</div>
+                      </div></div>
+                      <div class="stats">
+                        <div class="kpi"><small>Questionnaires reçus</small><strong>1 248</strong></div>
+                        <div class="kpi"><small>Enquêteurs actifs</small><strong>24</strong></div>
+                        <div class="kpi"><small>Taux de complétude</small><strong class="up">96 %</strong></div>
+                        <div class="card"><small>COLLECTE PAR JOUR</small>
+                          <svg viewBox="0 0 200 70" width="100%"><g fill="#0A4FA3"><rect x="8" y="40" width="20" height="26" rx="3" opacity=".5"/><rect x="40" y="30" width="20" height="36" rx="3" opacity=".6"/><rect x="72" y="34" width="20" height="32" rx="3" opacity=".7"/><rect x="104" y="20" width="20" height="46" rx="3" opacity=".8"/><rect x="136" y="12" width="20" height="54" rx="3" opacity=".9"/><rect x="168" y="4" width="20" height="62" rx="3"/></g></svg></div>
+                      </div>
+                    </div>
+                    {% if chips %}<div class="chips">{% for c in chips %}<span>{{ c }}</span>{% endfor %}</div>{% endif %}
+                  </div>
+                {% else %}
+                  <div class="bar marine"><div class="x"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg></div>Tableau_de_bord_{{ a.date_debut|date:"Y" }}<div class="dots"><i></i><i></i><i></i></div></div>
+                  <div class="tabs marine"><span>Synthèse</span><span class="on">Indicateurs</span><span>Analyses</span><span>Rapports</span></div>
+                  <div class="sheet">
+                    <div class="kpis">
+                      <div class="kpi"><small>Cibles atteintes</small><strong>82 %</strong></div>
+                      <div class="kpi"><small>Bénéficiaires</small><strong>3 450</strong></div>
+                      <div class="kpi"><small>Progression</small><strong class="up">▲ 9 %</strong></div>
+                    </div>
+                    <div class="charts">
+                      <div class="card"><small>ÉVOLUTION DES INDICATEURS</small>
+                        <svg viewBox="0 0 200 92" width="100%"><g stroke="#E2E8F0"><line x1="0" y1="22" x2="200" y2="22"/><line x1="0" y1="50" x2="200" y2="50"/><line x1="0" y1="78" x2="200" y2="78"/></g>
+                          <polyline points="8,74 48,62 88,64 128,40 168,30 196,14" fill="none" stroke="#0A2E5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                          <polyline points="8,80 48,74 88,70 128,60 168,52 196,44" fill="none" stroke="#21A366" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                          <g fill="#E3A008"><circle cx="196" cy="14" r="4"/></g></svg></div>
+                      <div class="card"><small>RÉALISATION</small>
+                        <svg viewBox="0 0 100 92" width="100%"><g transform="translate(50,48) rotate(-90)" fill="none" stroke-width="16"><circle r="30" stroke="#E2E8F0"/><circle r="30" stroke="#21A366" stroke-dasharray="155 189"/></g>
+                          <text x="50" y="53" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="15" fill="#0A2E5C">82 %</text></svg></div>
+                    </div>
+                    <table><tr><th>Indicateur</th><th style="text-align:right">Cible</th><th>Réalisé</th></tr>
+                      <tr><td>Personnes formées</td><td class="n">1 200</td><td><span class="g" style="width:58px"></span></td></tr>
+                      <tr><td>Enquêtes réalisées</td><td class="n">850</td><td><span class="g" style="width:46px"></span></td></tr>
+                      <tr><td>Rapports produits</td><td class="n">24</td><td><span class="g" style="width:38px"></span></td></tr></table>
+                    {% if chips %}<div class="chips">{% for c in chips %}<span>{{ c }}</span>{% endfor %}</div>{% endif %}
+                  </div>
+                {% endif %}
+                </div></div>
+
+                {% if o.qr %}
+                <div class="reg">
+                  <div class="phone"><svg viewBox="0 0 46 70"><rect x="3" y="2" width="40" height="66" rx="7" fill="none" stroke="#E3A008" stroke-width="4"/><line x1="17" y1="9" x2="29" y2="9" stroke="#E3A008" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="59" r="3" fill="#E3A008"/></svg></div>
+                  <div class="txt">Inscrivez-vous<br>dès maintenant<br>en scannant
+                    <svg width="110" height="16" viewBox="0 0 110 16"><path d="M2 8H100" stroke="#E3A008" stroke-width="4" stroke-linecap="round"/><path d="M94 2l12 6-12 6z" fill="#E3A008"/></svg>
+                  </div>
+                  <div class="qr">{{ qr_svg|safe }}</div>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="tag">Former <i>·</i> Analyser <i>·</i> Décider <i>·</i> Impacter</div>
+            <div class="pied"><div class="dom"><span>Statistiques</span><span>Suivi-évaluation</span><span>Data science</span><span>Intelligence artificielle</span><span>Systèmes d'information</span></div></div>
+          </div>
         </div>
       </div>
     </div>
@@ -182,33 +283,27 @@
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 <script>
 (function(){
-  const W={{ w }}, H={{ h }};
+  const W=1080, H=1080;
   const apercu=document.getElementById('apercu'), echelle=document.getElementById('echelle'), poster=document.getElementById('poster');
   function ajuster(){
-    const boite=apercu.parentElement, maxL=boite.clientWidth-36, maxH=window.innerHeight*0.82;
+    const boite=apercu.parentElement, maxL=boite.clientWidth-36, maxH=window.innerHeight*0.85;
     const k=Math.min(maxL/W, maxH/H, 1);
     echelle.style.transform='scale('+k+')'; apercu.style.width=(W*k)+'px'; apercu.style.height=(H*k)+'px';
   }
   ajuster(); window.addEventListener('resize', ajuster);
-
   const etat=document.getElementById('etat');
   function info(t, erreur){ etat.style.display='block'; etat.textContent=t; etat.style.background=erreur?'#FEF3F2':''; etat.style.color=erreur?'#7A271A':''; }
-  async function rendre(){
-    await document.fonts.ready;
-    return htmlToImage.toPng(poster,{width:W,height:H,pixelRatio:1,cacheBust:true});
-  }
+  async function rendre(){ await document.fonts.ready; return htmlToImage.toPng(poster,{width:W,height:H,pixelRatio:1,cacheBust:true}); }
   document.getElementById('btn-telecharger').addEventListener('click', async ()=>{
     try{ info('Génération de l\'image…'); const url=await rendre();
-      const lien=document.createElement('a'); lien.href=url; lien.download='affiche-{{ a.slug }}-{{ o.format }}.png'; lien.click();
-      info('Affiche téléchargée.'); }
-    catch(e){ console.error(e); info('La génération a échoué. Vérifiez la connexion Internet (polices et outil de capture) puis réessayez.', true); }
+      const lien=document.createElement('a'); lien.href=url; lien.download='affiche-{{ a.slug }}.png'; lien.click(); info('Affiche téléchargée.'); }
+    catch(e){ console.error(e); info('La génération a échoué. Vérifiez la connexion Internet puis réessayez.', true); }
   });
   document.getElementById('btn-enregistrer').addEventListener('click', async ()=>{
     try{ info('Enregistrement…'); const url=await rendre();
       const f=document.getElementById('form-enregistrer'), d=new FormData(f); d.append('image', url);
       const r=await fetch(f.action,{method:'POST',body:d}); const j=await r.json();
-      if(j.ok){ info('Affiche enregistrée comme visuel de l\'activité. Elle apparaît sur la page publique et peut être jointe aux e-mails.'); }
-      else{ info(j.erreur||'Échec de l\'enregistrement.', true); } }
+      info(j.ok ? 'Affiche enregistrée comme visuel de l\'activité.' : (j.erreur||'Échec de l\'enregistrement.'), !j.ok); }
     catch(e){ console.error(e); info('L\'enregistrement a échoué.', true); }
   });
 })();

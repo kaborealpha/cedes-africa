@@ -1,6 +1,9 @@
-{% extends "base.html" %}{% load cedes %}
-{% block titre %}{{ activite.titre }} | CEDES Africa{% endblock %}
+{% extends "base.html" %}{% load static cedes seo_tags %}
+{% block titre %}{{ activite.titre }} : {{ activite|periode }} | CEDES Africa{% endblock %}
 {% block description %}{{ activite.resume }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{% if activite.image %}{% if "http" in activite.image.url %}{{ activite.image.url }}{% else %}{{ site_racine }}{{ activite.image.url }}{% endif %}{% else %}{{ site_racine }}{% static "img/partage-cedes-africa.png" %}{% endif %}{% endblock %}
+{% block donnees_structurees %}{% jsonld_activite activite %}{% endblock %}
 {% block contenu %}
 <section class="page-head"><div class="wrap">
   <div class="fil"><a href="{% url 'public:accueil' %}">Accueil</a> / <a href="{% url 'public:activites' %}">Formations &amp; événements</a> / {{ activite.get_type_display }}</div>

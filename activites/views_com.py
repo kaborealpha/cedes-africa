@@ -21,10 +21,65 @@ from .views_espace import staff
 
 
 # --- affiches ----------------------------------------------------------------
-FORMATS = {"carre": ("Carré 1080 × 1080 (Facebook, Instagram, WhatsApp)", 1080, 1080),
-           "portrait": ("Portrait 1080 × 1350 (Instagram, LinkedIn)", 1080, 1350),
-           "story": ("Story 1080 × 1920 (statut WhatsApp, stories)", 1080, 1920)}
-THEMES = {"clair": "Clair", "bleu": "Bleu nuit", "vert": "Vert"}
+ILLUSTRATIONS = {"auto": "Automatique (selon le titre)", "excel": "Classeur Excel",
+                 "collecte": "Collecte mobile (KoboToolbox, ODK…)", "tableau": "Tableau de bord"}
+MOIS = ["", "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+        "novembre", "décembre"]
+MOTS_VIDES = {"avec", "de", "des", "du", "en", "et", "la", "le", "les", "pour", "sur", "à", "au", "aux", "d'", "l'"}
+ABREGES = {"tableaux croisés dynamiques": "TCD"}
+
+
+def _jour(d):
+    return "1er" if d.day == 1 else str(d.day)
+
+
+def date_affiche(a):
+    d, f = a.date_debut, a.date_fin
+    if d == f:
+        return f"Le {_jour(d)} {MOIS[d.month]} {d.year}"
+    if d.year != f.year:
+        return f"Du {_jour(d)} {MOIS[d.month]} {d.year} au {_jour(f)} {MOIS[f.month]} {f.year}"
+    if d.month != f.month:
+        return f"Du {_jour(d)} {MOIS[d.month]} au {_jour(f)} {MOIS[f.month]} {f.year}"
+    return f"Du {_jour(d)} au {_jour(f)} {MOIS[f.month]} {f.year}"
+
+
+def horaire_affiche(h):
+    m = re.match(r"^\s*(\S+)\s*[–—-]\s*(\S+)(.*)$", h or "")
+    return f"De {m.group(1)} à {m.group(2)}{m.group(3)}" if m else (h or "")
+
+
+def lieu_affiche(a):
+    if a.modalite == Activite.Modalite.EN_LIGNE:
+        return f"En ligne sur {a.lieu}" if a.lieu else "En ligne"
+    if a.modalite == Activite.Modalite.HYBRIDE:
+        return f"{a.lieu} et en ligne" if a.lieu else "Présentiel et en ligne"
+    return a.lieu or "Présentiel"
+
+
+def lignes_titre(titre):
+    """Découpe le titre en deux lignes et choisit le mot à mettre en vert (modifiable dans l'éditeur)."""
+    for sep in (" en ", " avec "):
+        if sep in titre:
+            avant, apres = titre.split(sep, 1)
+            l1, l2 = (avant + " en", apres) if sep == " en " else (avant, "avec " + apres)
+            break
+    else:
+        mots = titre.split()
+        coupe = max(1, len(mots) // 2)
+        l1, l2 = " ".join(mots[:coupe]), " ".join(mots[coupe:])
+    mot = next((m for m in l2.split() if m.lower() not in MOTS_VIDES and m[:1].isupper()), l2.split()[0] if l2 else "")
+    return l1, l2, mot
+
+
+def illustration_auto(a):
+    collecte = ("kobo", "odk", "collecte", "enquête", "cspro", "xlsform")
+    for texte in (a.titre.lower(), a.programme.lower()):   # le titre passe en priorité
+        if any(k in texte for k in collecte):
+            return "collecte"
+        if "excel" in texte:
+            return "excel"
+    return "tableau"
 
 
 @staff
@@ -49,23 +104,33 @@ def _qr_svg(url):
 def affiche(request, pk):
     a = get_object_or_404(Activite, pk=pk)
     g = request.GET
-    fmt = g.get("format") if g.get("format") in FORMATS else "carre"
-    theme = g.get("theme") if g.get("theme") in THEMES else "clair"
     base = msg.base_url(request)
     lien = base + a.get_absolute_url()
-    opts = {
-        "format": fmt, "theme": theme,
-        "titre": g.get("titre", a.titre),
-        "accroche": g.get("accroche", a.resume),
-        "mention": g.get("mention", "Places limitées" if a.places else "Inscriptions ouvertes"),
+    d1, d2, dmot = lignes_titre(a.titre)
+    etiquettes_def = ", ".join(ABREGES.get(m["titre"].lower(), m["titre"]) for m in a.programme_liste[:5])
+    o = {
+        "l1": g.get("l1", d1).strip(), "l2": g.get("l2", d2).strip(), "mot": g.get("mot", dmot).strip(),
+        "illustration": g.get("illustration") if g.get("illustration") in ILLUSTRATIONS else "auto",
+        "etiquettes": g.get("etiquettes", etiquettes_def),
+        "date": g.get("date", date_affiche(a)),
+        "horaire": g.get("horaire", horaire_affiche(a.horaire)),
+        "lieu": g.get("lieu", lieu_affiche(a)),
         "qr": g.get("qr", "1") == "1", "formateur": g.get("formateur", "1") == "1",
-        "programme": g.get("programme", "1") == "1", "tarif": g.get("tarif", "1") == "1",
     }
+    # mot en vert dans la 2e ligne
+    i = o["l2"].lower().find(o["mot"].lower()) if o["mot"] else -1
+    o["avant"], o["vert"], o["apres"] = (o["l2"][:i], o["l2"][i:i + len(o["mot"])], o["l2"][i + len(o["mot"]):]) \
+        if i >= 0 else (o["l2"], "", "")
+    # tailles adaptées à la longueur des lignes
+    # largeur utile de l'encadré ≈ 470 px ; Montserrat extra-gras ≈ 0,62 em par caractère
+    o["t1"] = max(24, min(48, int(470 / (max(len(o["l1"]), 1) * 0.62))))
+    o["t2"] = max(26, min(62, int(470 / (max(len(o["l2"]), 1) * 0.64))))
+    illu = illustration_auto(a) if o["illustration"] == "auto" else o["illustration"]
+    p = Parametres.charger()
     return render(request, "espace/affiche.html", {
-        "a": a, "o": opts, "formats": FORMATS, "themes": THEMES, "w": FORMATS[fmt][1], "h": FORMATS[fmt][2],
-        "qr_svg": _qr_svg(lien) if opts["qr"] else "", "lien": lien,
-        "url_locale": not Parametres.charger().url_site,
-        "modules": a.programme_liste[:5 if fmt == "story" else 4],
+        "a": a, "o": o, "illu": illu, "illustrations": ILLUSTRATIONS,
+        "chips": [c.strip() for c in o["etiquettes"].split(",") if c.strip()][:6],
+        "qr_svg": _qr_svg(lien) if o["qr"] else "", "lien": lien, "url_locale": not p.url_site,
     })
 
 
