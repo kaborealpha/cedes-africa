@@ -32,13 +32,13 @@ services:
         value: kaborealphonse75@gmail.com
       - key: DJANGO_SUPERUSER_PASSWORD
         sync: false
-      - key: EMAIL_HOST
-        value: smtp.gmail.com
+      - key: EMAIL_HOST            # Brevo (port 2525 : non bloqué par Render)
+        value: smtp-relay.brevo.com
       - key: EMAIL_PORT
-        value: "587"
-      - key: EMAIL_HOST_USER
-        value: kaborealphonse75@gmail.com
-      - key: EMAIL_HOST_PASSWORD   # mot de passe d'application Gmail
+        value: "2525"
+      - key: EMAIL_HOST_USER       # identifiant SMTP Brevo (xxxx@smtp-brevo.com)
+        sync: false
+      - key: EMAIL_HOST_PASSWORD   # clé SMTP Brevo (xsmtpsib-...)
         sync: false
       - key: DEFAULT_FROM_EMAIL
         value: CEDES Africa <kaborealphonse75@gmail.com>
