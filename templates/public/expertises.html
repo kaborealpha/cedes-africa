@@ -11,7 +11,7 @@
   {% for e in expertises %}
   <div class="expertise-bloc" id="{{ e.slug }}">
     <span class="ic-boite ic-grand">{% icone e.icone %}</span>
-    <div><h2>{{ e.titre }}</h2><p>{{ e.court }}</p></div>
+    <div><h2><a href="{% url 'public:expertise' e.slug %}" style="color:inherit">{{ e.titre }}</a></h2><p>{{ e.court }}</p><a class="lien-fleche" href="{% url 'public:expertise' e.slug %}">En savoir plus</a></div>
     <div><ul class="liste-check">{% for p in e.points %}<li>{% icone "check" %}<span>{{ p }}</span></li>{% endfor %}</ul></div>
   </div>
   {% endfor %}

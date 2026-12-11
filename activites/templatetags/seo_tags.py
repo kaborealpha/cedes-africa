@@ -57,6 +57,36 @@ def jsonld_site(context):
 @register.simple_tag(takes_context=True)
 def jsonld_activite(context, a):
     p, racine = context["parametres"], context["site_racine"]
+    return _jsonld_activite(p, racine, a)
+
+
+@register.simple_tag(takes_context=True)
+def jsonld_service(context, e):
+    from django.urls import reverse
+    racine = context["site_racine"]
+    url = racine + reverse("public:expertise", args=[e["slug"]])
+    service = {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": e["titre"],
+        "serviceType": e["titre_seo"],
+        "description": e["meta"],
+        "url": url,
+        "provider": {"@id": racine + "/#organisation"},
+        "areaServed": "Afrique",
+        "hasOfferCatalog": {"@type": "OfferCatalog", "name": e["titre"],
+                            "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": p}}
+                                                for p in e["points"]]},
+    }
+    fil = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Accueil", "item": racine + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Expertises", "item": racine + "/expertises/"},
+        {"@type": "ListItem", "position": 3, "name": e["titre"], "item": url},
+    ]}
+    return _script(service) + _script(fil)
+
+
+def _jsonld_activite(p, racine, a):
     url = racine + a.get_absolute_url()
     en_ligne = a.modalite == a.Modalite.EN_LIGNE
     lieu_virtuel = {"@type": "VirtualLocation", "url": url}

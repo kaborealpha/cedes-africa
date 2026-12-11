@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% load static cedes seo_tags %}
+{% block titre %}{{ e.titre_seo }} | CEDES Africa{% endblock %}
+{% block description %}{{ e.meta }}{% endblock %}
+{% block donnees_structurees %}{% jsonld_service e %}{% endblock %}
+{% block contenu %}
+<section class="page-head"><div class="wrap">
+  <div class="fil"><a href="{% url 'public:accueil' %}">Accueil</a> / <a href="{% url 'public:expertises' %}">Expertises</a> / {{ e.titre }}</div>
+  <span class="ic-boite ic-grand">{% icone e.icone %}</span>
+  <h1>{{ e.titre }}</h1>
+  <p>{{ e.court }}</p>
+</div></section>
+
+<section class="section"><div class="wrap activite-grille">
+  <div>
+    {% for p in e.intro %}<p>{{ p }}</p>{% endfor %}
+
+    <h2>Nos prestations</h2>
+    <ul class="liste-check">{% for p in e.points %}<li>{% icone "check" %}<span>{{ p }}</span></li>{% endfor %}</ul>
+
+    <h2>Ce que vous recevez</h2>
+    <ul class="liste-check">{% for l in e.livrables %}<li>{% icone "file-text" %}<span>{{ l }}</span></li>{% endfor %}</ul>
+
+    <h2>Outils utilisés</h2>
+    <p>{{ e.outils }}</p>
+
+    <h2>Notre démarche</h2>
+    <ul class="liste-check">
+      <li>{% icone "target" %}<span><strong>Cadrage</strong> : clarifier vos questions, vos indicateurs et vos contraintes.</span></li>
+      <li>{% icone "clipboard-list" %}<span><strong>Collecte</strong> : concevoir les outils et contrôler la qualité des données.</span></li>
+      <li>{% icone "trending-up" %}<span><strong>Analyse</strong> : traiter et interpréter les données avec des méthodes documentées.</span></li>
+      <li>{% icone "presentation" %}<span><strong>Restitution</strong> : des résultats lisibles et des recommandations applicables.</span></li>
+    </ul>
+  </div>
+
+  <aside class="encart">
+    <div class="encart-tete"><h3 style="margin:0">Pour qui ?</h3></div>
+    <div class="encart-corps" style="padding-top:16px">
+      <ul class="liste-check">{% for p in e.public %}<li>{% icone "check" %}<span>{{ p }}</span></li>{% endfor %}</ul>
+      <a class="btn btn-blue btn-bloc" href="{% url 'public:contact' %}" style="margin-top:8px">Demander une proposition</a>
+      {% if parametres.whatsapp %}<p class="aide-wa">{% icone "message" "ic ic-s" %} <a href="https://wa.me/{{ parametres.whatsapp }}?text={{ 'Bonjour, je souhaite échanger sur : '|urlencode }}{{ e.titre|urlencode }}" rel="noopener">Écrire sur WhatsApp</a></p>{% endif %}
+    </div>
+  </aside>
+</div></section>
+
+{% if liees %}
+<section class="section section-paper"><div class="wrap">
+  <div class="section-head"><h2>Formations à venir dans ce domaine</h2><a class="lien-fleche" href="{% url 'public:activites' %}">Tout l'agenda</a></div>
+  <div class="cartes">{% for a in liees %}{% include "public/_carte.html" %}{% endfor %}</div>
+</div></section>
+{% endif %}
+
+<section class="section"><div class="wrap">
+  <div class="section-head"><h2>Nos autres expertises</h2></div>
+  <div class="domaines">
+    {% for x in autres %}
+    <a class="domaine" href="{% url 'public:expertise' x.slug %}"><span class="ic-boite">{% icone x.icone %}</span><h3>{{ x.titre }}</h3><p>{{ x.court }}</p></a>
+    {% endfor %}
+  </div>
+</div></section>
+
+<section class="appel"><div class="wrap">
+  <div><h2>Parlons de votre projet</h2><p>Décrivez-nous votre besoin : nous vous répondons avec une proposition de démarche et un calendrier.</p></div>
+  <a class="btn btn-light" href="{% url 'public:contact' %}">Nous contacter</a>
+</div></section>
+{% endblock %}

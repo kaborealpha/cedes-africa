@@ -7,56 +7,7 @@ from .messagerie import base_url, notifier_inscription_recue, synchroniser_conta
 from .models import Activite, Contact, Inscription
 from .notifications import notifier_contact
 
-EXPERTISES = [
-    {
-        "slug": "statistiques",
-        "icone": "bar-chart",
-        "titre": "Statistiques et enquêtes",
-        "court": "Conception d'enquêtes, échantillonnage, collecte et analyse de données quantitatives et qualitatives.",
-        "points": ["Plans de sondage et calcul de taille d'échantillon", "Questionnaires et collecte numérique (KoboToolbox, ODK, CSPro)",
-                   "Apurement, pondération et analyse statistique", "Rapports d'analyse et tableaux de résultats"],
-    },
-    {
-        "slug": "suivi-evaluation",
-        "icone": "clipboard-check",
-        "titre": "Suivi-évaluation",
-        "court": "Dispositifs de suivi, cadres de résultats et évaluations de projets et programmes.",
-        "points": ["Cadres logiques, théories du changement et indicateurs", "Études de référence, mi-parcours et finales",
-                   "Systèmes de suivi des indicateurs", "Évaluations d'impact et de processus"],
-    },
-    {
-        "slug": "politiques-publiques",
-        "icone": "landmark",
-        "titre": "Évaluation des politiques publiques",
-        "court": "Analyse de la pertinence, de l'efficacité et des effets des politiques et réformes.",
-        "points": ["Évaluations ex ante et ex post", "Analyse coûts-efficacité", "Revues de dépenses et de performance",
-                   "Notes d'aide à la décision"],
-    },
-    {
-        "slug": "data-science-ia",
-        "icone": "cpu",
-        "titre": "Data science et intelligence artificielle",
-        "court": "Valorisation des données par la modélisation, l'apprentissage automatique et la visualisation.",
-        "points": ["Modèles prédictifs et classification", "Traitement automatique de textes et d'enquêtes ouvertes",
-                   "Tableaux de bord décisionnels (Power BI, Excel)", "Automatisation de traitements avec R et Python"],
-    },
-    {
-        "slug": "systemes-information",
-        "icone": "database",
-        "titre": "Systèmes d'information",
-        "court": "Conception et déploiement de bases de données et d'outils numériques de gestion.",
-        "points": ["Analyse des besoins et architecture des données", "Bases de données et applications web",
-                   "Plateformes de collecte et de suivi en ligne", "Accompagnement à la prise en main"],
-    },
-    {
-        "slug": "formation",
-        "icone": "graduation",
-        "titre": "Formation et renforcement de capacités",
-        "court": "Formations pratiques pour les équipes techniques, en présentiel ou à distance.",
-        "points": ["Excel avancé, Power BI, SPSS, Stata, R, Python", "Suivi-évaluation axé sur les résultats",
-                   "Collecte mobile de données", "Programmes sur mesure pour les organisations"],
-    },
-]
+from .contenu import EXPERTISES, PAR_SLUG  # noqa: E402
 
 
 def accueil(request):
@@ -75,6 +26,21 @@ def cabinet(request):
 
 def expertises(request):
     return render(request, "public/expertises.html", {"expertises": EXPERTISES})
+
+
+def expertise_detail(request, slug):
+    from django.http import Http404
+    e = PAR_SLUG.get(slug)
+    if not e:
+        raise Http404
+    a_venir = Activite.objects.publiees().a_venir()
+    if e["mots_cles"]:
+        liees = [a for a in a_venir if any(m in (a.titre + " " + a.programme + " " + a.resume).lower()
+                                           for m in e["mots_cles"])][:3]
+    else:
+        liees = list(a_venir[:3])
+    autres = [x for x in EXPERTISES if x["slug"] != slug]
+    return render(request, "public/expertise_detail.html", {"e": e, "liees": liees, "autres": autres})
 
 
 def activites(request):

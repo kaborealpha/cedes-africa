@@ -61,7 +61,7 @@
     </div>
     <div class="domaines">
       {% for e in expertises %}
-      <a class="domaine" href="{% url 'public:expertises' %}#{{ e.slug }}">
+      <a class="domaine" href="{% url 'public:expertise' e.slug %}">
         <span class="ic-boite">{% icone e.icone %}</span>
         <h3>{{ e.titre }}</h3>
         <p>{{ e.court }}</p>

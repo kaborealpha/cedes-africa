@@ -38,7 +38,20 @@ class ActivitesSitemap(Sitemap):
         return 0.6 if obj.est_passee else 0.9
 
 
-SITEMAPS = {"pages": PagesSitemap, "activites": ActivitesSitemap}
+class ExpertisesSitemap(Sitemap):
+    protocol = "https"
+    changefreq = "monthly"
+    priority = 0.8
+
+    def items(self):
+        from .contenu import EXPERTISES
+        return [e["slug"] for e in EXPERTISES]
+
+    def location(self, slug):
+        return reverse("public:expertise", args=[slug])
+
+
+SITEMAPS = {"pages": PagesSitemap, "expertises": ExpertisesSitemap, "activites": ActivitesSitemap}
 
 
 def robots_txt(request):

@@ -65,7 +65,12 @@
     <div>
       <h4>Domaines</h4>
       <ul>
-        <li>Statistiques et enquêtes</li><li>Suivi-évaluation</li><li>Data science et IA</li><li>Systèmes d'information</li>
+        <li><a href="{% url 'public:expertise' 'statistiques-et-enquetes' %}">Statistiques et enquêtes</a></li>
+        <li><a href="{% url 'public:expertise' 'suivi-evaluation' %}">Suivi-évaluation</a></li>
+        <li><a href="{% url 'public:expertise' 'evaluation-politiques-publiques' %}">Politiques publiques</a></li>
+        <li><a href="{% url 'public:expertise' 'data-science-intelligence-artificielle' %}">Data science et IA</a></li>
+        <li><a href="{% url 'public:expertise' 'systemes-information' %}">Systèmes d'information</a></li>
+        <li><a href="{% url 'public:expertise' 'formation-renforcement-capacites' %}">Formations</a></li>
       </ul>
     </div>
     <div>
