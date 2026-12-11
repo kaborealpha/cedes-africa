@@ -129,3 +129,15 @@ def desabonnement(request, jeton):
         contact.save(update_fields=["desabonne"])
         return render(request, "public/desabonnement.html", {"contact": contact, "fait": True})
     return render(request, "public/desabonnement.html", {"contact": contact, "fait": contact.desabonne})
+
+
+def sante(request):
+    """Page de contrôle appelée par le robot de réveil : vérifie que le site et la base répondent."""
+    from django.db import connection
+    from django.http import JsonResponse
+    try:
+        with connection.cursor() as c:
+            c.execute("SELECT 1")
+        return JsonResponse({"statut": "ok"})
+    except Exception:
+        return JsonResponse({"statut": "erreur base de données"}, status=503)

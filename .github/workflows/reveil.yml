@@ -1,0 +1,24 @@
+# Robot de réveil : appelle le site toutes les 10 minutes pour éviter la mise en veille
+# de l'offre gratuite Render (après 15 min sans visite) et la pause de Supabase (après 7 jours).
+name: Réveil du site
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Appeler le site
+        run: |
+          for essai in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 https://cedes-africa.onrender.com/sante/)
+            echo "Essai $essai : réponse HTTP $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "Le site ne répond pas correctement."
+          exit 1

@@ -12,4 +12,5 @@ urlpatterns = [
     path("formations-et-evenements/<slug:slug>/inscription-enregistree/", v.inscription_merci, name="inscription_merci"),
     path("contact/", v.contact, name="contact"),
     path("desabonnement/<uuid:jeton>/", v.desabonnement, name="desabonnement"),
+    path("sante/", v.sante, name="sante"),
 ]
