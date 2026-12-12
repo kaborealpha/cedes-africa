@@ -62,6 +62,7 @@ def robots_txt(request):
         "Disallow: /django-admin/",
         "Disallow: /desabonnement/",
         "Disallow: /sante/",
+        "Disallow: /attestations/",
         "Disallow: /*/inscription-enregistree/",
         "",
         f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}",

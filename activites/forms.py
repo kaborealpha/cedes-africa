@@ -81,9 +81,48 @@ class InscriptionAdminForm(forms.ModelForm):
 
 
 class ParametresForm(forms.ModelForm):
+    signature_fichier = forms.ImageField(
+        label="Signature pour les attestations (image)", required=False,
+        help_text="Image PNG ou JPG de votre signature sur fond blanc. Le fond est rendu transparent automatiquement.")
+    supprimer_signature = forms.BooleanField(label="Supprimer la signature actuelle", required=False)
+
     class Meta:
         model = Parametres
         fields = "__all__"
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        fichier = self.cleaned_data.get("signature_fichier")
+        if self.cleaned_data.get("supprimer_signature"):
+            obj.signature_png = ""
+        elif fichier:
+            obj.signature_png = preparer_signature(fichier)
+        if commit:
+            obj.save()
+        return obj
+
+
+def preparer_signature(fichier):
+    """Convertit l'image en PNG transparent, recadré au plus près du tracé, encodé en base64."""
+    import base64
+    import io
+
+    from PIL import Image
+    img = Image.open(fichier).convert("RGBA")
+    pixels = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = pixels[x, y]
+            if r > 225 and g > 225 and b > 225:          # fond clair -> transparent
+                pixels[x, y] = (255, 255, 255, 0)
+    boite = img.getbbox()
+    if boite:
+        img = img.crop(boite)
+    if img.width > 900:
+        img = img.resize((900, round(img.height * 900 / img.width)), Image.LANCZOS)
+    tampon = io.BytesIO()
+    img.save(tampon, format="PNG", optimize=True)
+    return base64.b64encode(tampon.getvalue()).decode()
 
 
 # --- Communication ------------------------------------------------------------

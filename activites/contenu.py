@@ -43,12 +43,13 @@ EXPERTISES = [
             "et comment l'améliorer. Il repose sur des indicateurs bien définis, des données collectées "
             "régulièrement et des analyses partagées avec les équipes.",
             "Nous concevons des dispositifs de suivi adaptés à la taille et aux moyens de chaque projet, et nous "
-            "réalisons des évaluations indépendantes à chaque étape du cycle de vie d'une intervention.",
+            "réalisons des évaluations externes aux principales étapes d'une intervention : démarrage, "
+            "mi-parcours et fin.",
         ],
         "points": ["Cadres logiques, théories du changement et cadres de mesure des résultats",
                    "Choix et documentation des indicateurs (fiches indicateurs)",
                    "Études de référence (baseline) et situations finales",
-                   "Évaluations à mi-parcours, finales et d'impact",
+                   "Évaluations à mi-parcours et finales, analyse des effets",
                    "Mise en place de systèmes de suivi des indicateurs",
                    "Capitalisation et apprentissage"],
         "livrables": ["Cadre de résultats et plan de suivi-évaluation", "Fiches indicateurs",
@@ -63,8 +64,8 @@ EXPERTISES = [
         "icone": "landmark",
         "titre": "Évaluation des politiques publiques",
         "titre_seo": "Évaluation des politiques publiques et aide à la décision",
-        "meta": "Évaluations ex ante et ex post, analyses coûts-efficacité, revues de dépenses et notes d'aide à "
-                "la décision pour les administrations et les partenaires au développement.",
+        "meta": "Évaluations ex ante et ex post, analyses coûts-efficacité et notes d'aide à la décision pour les "
+                "administrations, les collectivités et les partenaires au développement.",
         "court": "Analyse de la pertinence, de l'efficacité et des effets des politiques et réformes.",
         "intro": [
             "Évaluer une politique publique, c'est répondre à des questions simples et exigeantes : la politique "
@@ -76,13 +77,13 @@ EXPERTISES = [
         "points": ["Évaluations ex ante (avant la mise en œuvre) et ex post",
                    "Analyse de la pertinence, de la cohérence, de l'efficacité et de l'efficience",
                    "Analyses coûts-efficacité et coûts-bénéfices",
-                   "Revues de dépenses publiques et de performance",
+                   "Analyse de la performance des programmes",
                    "Évaluation des effets sur les bénéficiaires",
                    "Notes de synthèse et d'aide à la décision"],
         "livrables": ["Rapport d'évaluation", "Note de synthèse pour les décideurs",
                       "Présentation des résultats aux parties prenantes", "Recommandations opérationnelles"],
         "public": ["Ministères et institutions publiques", "Collectivités territoriales",
-                   "Partenaires techniques et financiers", "Parlements et organes de contrôle"],
+                   "Partenaires techniques et financiers", "Organisations de la société civile"],
         "outils": "Méthodes mixtes, analyses statistiques et économétriques, entretiens et études de cas",
         "mots_cles": ["politique", "évaluation", "décision"],
     },

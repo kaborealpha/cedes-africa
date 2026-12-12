@@ -43,9 +43,10 @@ EXEMPLES = [
         resume="Concevoir des questionnaires numériques, organiser la collecte sur smartphone, même hors connexion, "
                "et exploiter les données d'enquête avec KoboToolbox.",
         description=(
-            "KoboToolbox est l'outil de collecte de données le plus utilisé par les organisations humanitaires, "
-            "les projets de développement et les équipes de recherche en Afrique. Gratuit et fiable, il permet de "
-            "collecter des données sur smartphone ou tablette, y compris dans les zones sans connexion Internet.\n\n"
+            "KoboToolbox est un outil de collecte de données très répandu dans les organisations humanitaires, "
+            "les projets de développement et les équipes de recherche. Accessible gratuitement pour la plupart des "
+            "usages, il permet de collecter des données sur smartphone ou tablette, y compris dans les zones sans "
+            "connexion Internet.\n\n"
             "Cette formation pratique couvre tout le cycle d'une enquête : conception du questionnaire, "
             "déploiement auprès des enquêteurs, suivi de la collecte en temps réel, contrôle qualité et export "
             "des données pour l'analyse. Chaque participant construit et déploie son propre formulaire pendant "

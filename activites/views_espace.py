@@ -221,9 +221,10 @@ def message_traite(request, pk):
 
 @staff
 def parametres(request):
-    form = ParametresForm(request.POST or None, instance=Parametres.charger())
+    p = Parametres.charger()
+    form = ParametresForm(request.POST or None, request.FILES or None, instance=p)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Coordonnées mises à jour.")
         return redirect("espace:parametres")
-    return render(request, "espace/parametres.html", {"form": form})
+    return render(request, "espace/parametres.html", {"form": form, "signature": p.signature_png})

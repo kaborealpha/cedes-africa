@@ -67,7 +67,9 @@ def valeurs_activite(activite, base):
 def valeurs_inscription(inscription, base):
     v = valeurs_activite(inscription.activite, base)
     v.update(prenom=inscription.prenom, nom=inscription.nom.upper(), reference=inscription.reference,
-             telephone_cabinet=Parametres.charger().telephone)
+             telephone_cabinet=Parametres.charger().telephone,
+             lien_attestation=(base + reverse("public:attestation_verifier", args=[inscription.attestation_code])
+                               if inscription.attestation_code else "(lien de vérification)"))
     return v
 
 

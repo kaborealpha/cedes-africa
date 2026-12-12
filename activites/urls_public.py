@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import views_attestations as at
 from . import views_public as v
 
 app_name = "public"
@@ -14,4 +15,5 @@ urlpatterns = [
     path("contact/", v.contact, name="contact"),
     path("desabonnement/<uuid:jeton>/", v.desabonnement, name="desabonnement"),
     path("sante/", v.sante, name="sante"),
+    path("attestations/verifier/<uuid:code>/", at.verifier, name="attestation_verifier"),
 ]

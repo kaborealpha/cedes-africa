@@ -1,8 +1,25 @@
 {% extends "espace/base.html" %}{% block titre %}Coordonnées du site{% endblock %}
 {% block contenu %}
-<div class="entete"><div><h1>Coordonnées du site</h1><p>Affichées dans l'en-tête, le pied de page, la page Contact et les e-mails.</p></div></div>
-<form method="post" novalidate>{% csrf_token %}
-  <div class="form-section"><div class="champs">{% for f in form %}{% include "espace/_champ.html" %}{% endfor %}</div></div>
+<div class="entete"><div><h1>Coordonnées du site</h1><p>Affichées dans l'en-tête, le pied de page, la page Contact, les e-mails et les attestations.</p></div></div>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  <div class="form-section">
+    <h2>Coordonnées et réglages</h2><p>Informations publiques du cabinet.</p>
+    <div class="champs">{% for f in form %}{% if f.name not in "signature_fichier supprimer_signature signataire_nom signataire_fonction ville_signature" %}{% include "espace/_champ.html" %}{% endif %}{% endfor %}</div>
+  </div>
+  <div class="form-section">
+    <h2>Attestations</h2><p>Signature et signataire imprimés sur les attestations de participation.</p>
+    <div class="champs">
+      {% include "espace/_champ.html" with f=form.signataire_nom %}
+      {% include "espace/_champ.html" with f=form.signataire_fonction %}
+      {% include "espace/_champ.html" with f=form.ville_signature %}
+      <div class="champ"><label>Signature actuelle</label>
+        {% if signature %}<div style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;display:inline-block"><img src="data:image/png;base64,{{ signature }}" alt="Signature" style="height:70px;display:block"></div>
+        {% else %}<div class="aide">Aucune signature enregistrée : les attestations affichent seulement le nom du signataire.</div>{% endif %}
+      </div>
+      {% include "espace/_champ.html" with f=form.signature_fichier plein=1 %}
+      {% if signature %}{% include "espace/_champ.html" with f=form.supprimer_signature plein=1 %}{% endif %}
+    </div>
+  </div>
   <div class="barre-actions"><button class="btn btn-primary">Enregistrer</button></div>
 </form>
 {% endblock %}

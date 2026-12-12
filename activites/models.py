@@ -26,6 +26,13 @@ class Parametres(models.Model):
                                              help_text="Nom du modèle approuvé par Meta. Variables : {{1}} prénom, "
                                                        "{{2}} activité, {{3}} dates, {{4}} référence.")
     wa_langue = models.CharField("Langue des modèles WhatsApp", max_length=10, default="fr")
+    signature_png = models.TextField("Signature (image encodée)", blank=True, editable=False)
+    signataire_nom = models.CharField("Nom du signataire des attestations", max_length=120, blank=True,
+                                      default="Alphonse KABORE")
+    signataire_fonction = models.CharField("Fonction du signataire", max_length=120, blank=True,
+                                           default="Directeur")
+    ville_signature = models.CharField("Ville indiquée sur les attestations (« Fait à … »)", max_length=80,
+                                       blank=True, default="Ouagadougou")
     google_verification = models.CharField(
         "Code de vérification Google Search Console", max_length=120, blank=True,
         help_text="Search Console › Ajouter une propriété › Balise HTML : copiez uniquement la valeur de content=\"…\".")
@@ -91,6 +98,8 @@ class Activite(models.Model):
     formateur = models.CharField("Formateur / intervenant", max_length=120, blank=True)
     formateur_titre = models.CharField("Titre de l'intervenant", max_length=200, blank=True)
 
+    volume_horaire = models.PositiveSmallIntegerField("Volume horaire (heures)", null=True, blank=True,
+                                                      help_text="Affiché sur les attestations. Ex. : 10")
     tarif = models.PositiveIntegerField("Tarif (FCFA)", null=True, blank=True,
                                         help_text="Laisser vide si non communiqué, 0 si gratuit.")
     places = models.PositiveIntegerField("Nombre de places", null=True, blank=True,
@@ -217,6 +226,11 @@ class Inscription(models.Model):
     accepte_communications = models.BooleanField("Accepte de recevoir les annonces", default=False)
     statut = models.CharField(max_length=20, choices=Statut.choices, default=Statut.EN_ATTENTE)
     note_interne = models.CharField("Note interne", max_length=255, blank=True)
+    present = models.BooleanField("A suivi la formation", default=False)
+    attestation_code = models.UUIDField("Code de vérification de l'attestation", null=True, blank=True,
+                                        unique=True, editable=False)
+    attestation_validee_le = models.DateTimeField("Attestation validée le", null=True, blank=True)
+    attestation_envoyee_le = models.DateTimeField("Attestation envoyée le", null=True, blank=True)
     cree_le = models.DateTimeField("Date d'inscription", auto_now_add=True)
 
     class Meta:
@@ -233,6 +247,16 @@ class Inscription(models.Model):
     @property
     def nom_complet(self):
         return f"{self.prenom} {self.nom.upper()}"
+
+    @property
+    def numero_attestation(self):
+        if not self.attestation_validee_le:
+            return ""
+        return f"ATT-{self.activite.date_debut:%Y}-{self.pk:04d}"
+
+    @property
+    def attestation_possible(self):
+        return self.statut == self.Statut.CONFIRMEE and self.present
 
 
 class MessageContact(models.Model):
@@ -266,8 +290,10 @@ class ModeleMessage(models.Model):
     """Textes des e-mails automatiques, modifiables depuis l'espace admin."""
     INSCRIPTION_RECUE = "inscription_recue"
     INSCRIPTION_CONFIRMEE = "inscription_confirmee"
+    ATTESTATION = "attestation"
     CODES = [(INSCRIPTION_RECUE, "Accusé de réception d'inscription"),
-             (INSCRIPTION_CONFIRMEE, "Confirmation de place")]
+             (INSCRIPTION_CONFIRMEE, "Confirmation de place"),
+             (ATTESTATION, "Envoi de l'attestation de participation")]
 
     DEFAUTS = {
         INSCRIPTION_RECUE: (
@@ -288,6 +314,15 @@ class ModeleMessage(models.Model):
             "Dates : {dates}\nHoraire : {horaire}\nModalité : {modalite}\n\n"
             "Les informations de connexion ou d'accès vous seront communiquées avant le début de la session.\n\n"
             "Référence : {reference}\n\n"
+            "Cordialement,\nL'équipe CEDES Africa",
+        ),
+        ATTESTATION: (
+            "Votre attestation de participation : {activite}",
+            "Bonjour {prenom},\n\n"
+            "Merci pour votre participation à « {activite} » ({dates}).\n\n"
+            "Vous trouverez ci-joint votre attestation de participation au format PDF.\n"
+            "Son authenticité peut être vérifiée à tout moment à l'adresse suivante :\n{lien_attestation}\n\n"
+            "Nous restons à votre disposition pour vos prochaines formations.\n\n"
             "Cordialement,\nL'équipe CEDES Africa",
         ),
     }

@@ -1,6 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
+from . import views_attestations as at
 from . import views_com as c
 from . import views_espace as v
 
@@ -54,5 +55,12 @@ urlpatterns = [
     path("envois/<int:pk>/marquer/", c.envoi_marquer, name="envoi_marquer"),
 
     path("reponses-automatiques/", c.reponses_auto, name="reponses_auto"),
+
+    path("inscriptions/<int:pk>/presence/", at.presence, name="presence"),
+    path("inscriptions/<int:pk>/attestation.pdf", at.attestation_pdf, name="attestation_pdf"),
+    path("inscriptions/<int:pk>/attestation/valider/", at.attestation_valider, name="attestation_valider"),
+    path("activites/<int:pk>/attestations/valider/", at.attestations_valider_tous, name="attestations_valider_tous"),
+    path("activites/<int:pk>/attestations.zip", at.attestations_zip, name="attestations_zip"),
+    path("activites/<int:pk>/emargement.pdf", at.emargement, name="emargement"),
     path("reponses-automatiques/<str:code>/test/", c.reponse_test, name="reponse_test"),
 ]

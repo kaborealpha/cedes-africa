@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load cedes %}
+{% block titre %}Vérification d'attestation | CEDES Africa{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block contenu %}
+<section class="section"><div class="wrap" style="max-width:760px">
+  {% if i %}
+    <span class="ic-boite ic-succes">{% icone "shield-check" %}</span>
+    <h1>Attestation authentique</h1>
+    <p class="lead">Cette attestation a bien été délivrée par CEDES Africa.</p>
+    <ul class="infos" style="margin-top:28px">
+      <li>{% icone "file-text" %}<span><small>Numéro</small>{{ i.numero_attestation }}</span></li>
+      <li>{% icone "user" %}<span><small>Participant</small>{{ i.nom_complet }}</span></li>
+      <li>{% icone "graduation" %}<span><small>Formation</small>{{ i.activite.titre }}</span></li>
+      <li>{% icone "calendar" %}<span><small>Dates</small>{{ i.activite|periode }}</span></li>
+      <li>{% icone "calendar-check" %}<span><small>Délivrée le</small>{{ i.attestation_validee_le|date:"j F Y" }}</span></li>
+    </ul>
+  {% else %}
+    <span class="ic-boite" style="background:#FEF3F2;color:#B42318">{% icone "shield-check" %}</span>
+    <h1>Attestation introuvable</h1>
+    <p class="lead">Aucune attestation valide ne correspond à ce lien. Vérifiez l'adresse ou contactez CEDES Africa.</p>
+    <a class="btn btn-primary" href="{% url 'public:contact' %}">Nous contacter</a>
+  {% endif %}
+</div></section>
+{% endblock %}

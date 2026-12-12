@@ -9,6 +9,7 @@
     <a class="btn" href="{% url 'espace:affiche' activite.pk %}">Créer l'affiche</a>
     <a class="btn" href="{% url 'espace:campagne_nouvelle' %}?activite={{ activite.pk }}">Annoncer</a>
     <a class="btn" href="{% url 'espace:export_csv' activite.pk %}">Exporter (Excel/CSV)</a>
+    <a class="btn" href="{% url 'espace:emargement' activite.pk %}" target="_blank">Feuille d'émargement</a>
     <a class="btn btn-primary" href="{% url 'espace:activite_modifier' activite.pk %}">Modifier</a>
   </div>
 </div>
@@ -18,6 +19,14 @@
   <div class="kpi"><small>Confirmées</small><strong>{{ compte.confirmee }}</strong></div>
   <div class="kpi"><small>Inscriptions en ligne</small><strong style="font-size:18px;margin-top:8px">{% if activite.inscriptions_ouvertes %}Ouvertes{% else %}Fermées{% endif %}</strong>{% if not activite.inscriptions_ouvertes %}<span class="petit muted">{{ activite.motif_fermeture }}</span>{% endif %}</div>
 </div>
+<div class="panneau" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+  <div><h2 style="margin:0 0 4px">Attestations de participation</h2>
+    <span class="petit muted">Cochez « Présent » pour les participants confirmés, puis validez : l'attestation PDF est envoyée automatiquement par e-mail.</span></div>
+  <div class="actions">
+    <a class="btn" href="{% url 'espace:attestations_zip' activite.pk %}">Télécharger les attestations (ZIP)</a>
+    <form class="inline-form" method="post" action="{% url 'espace:attestations_valider_tous' activite.pk %}" onsubmit="return confirm('Valider et envoyer par e-mail les attestations des participants présents qui ne les ont pas encore reçues ?')">{% csrf_token %}<button class="btn btn-primary">Valider et envoyer aux présents</button></form>
+  </div>
+</div>
 <div class="onglets">
   <a href="?" {% if not statut %}class="actif"{% endif %}>Toutes</a>
   {% for val, lib in statuts %}<a href="?statut={{ val }}" {% if statut == val %}class="actif"{% endif %}>{{ lib }}<span class="n">{% if val == 'en_attente' %}{{ compte.en_attente }}{% elif val == 'confirmee' %}{{ compte.confirmee }}{% else %}{{ compte.annulee }}{% endif %}</span></a>{% endfor %}
@@ -26,22 +35,41 @@
 <div class="table table-scroll">
   {% if inscriptions %}
   <table>
-    <tr><th>Participant</th><th>Contact</th><th>Structure</th><th>Inscrit le</th><th>Statut</th><th></th></tr>
+    <tr><th>Participant</th><th>Contact</th><th>Structure</th><th>Statut</th><th>Présent</th><th>Attestation</th><th></th></tr>
     {% for i in inscriptions %}
     <tr>
       <td><strong>{{ i.nom_complet }}</strong><div class="petit muted">{{ i.reference }}{% if i.fonction %} · {{ i.fonction }}{% endif %}</div></td>
       <td><a href="mailto:{{ i.email }}">{{ i.email }}</a><div class="petit">{{ i.telephone }}</div></td>
       <td>{{ i.organisation|default:"—" }}{% if i.pays %}<div class="petit muted">{{ i.pays }}</div>{% endif %}</td>
-      <td class="petit">{{ i.cree_le|date:"d/m/Y H:i" }}</td>
       <td>
         <form class="inline-form" method="post" action="{% url 'espace:inscription_statut' i.pk %}">{% csrf_token %}
           <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
           <select class="mini" name="statut" onchange="this.form.submit()">{% for val, lib in statuts %}<option value="{{ val }}" {% if i.statut == val %}selected{% endif %}>{{ lib }}</option>{% endfor %}</select>
         </form>
       </td>
+      <td>
+        <form class="inline-form" method="post" action="{% url 'espace:presence' i.pk %}">{% csrf_token %}
+          <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+          <input type="checkbox" {% if i.present %}checked{% endif %} onchange="this.form.submit()" title="A suivi la formation" style="width:18px;height:18px;cursor:pointer">
+        </form>
+      </td>
+      <td class="petit">
+        {% if i.attestation_envoyee_le %}<span class="statut s-confirmee">Envoyée</span><div class="muted">{{ i.numero_attestation }} · {{ i.attestation_envoyee_le|date:"d/m/Y" }}</div>
+        {% elif i.attestation_validee_le %}<span class="statut s-en_attente">Validée, non envoyée</span><div class="muted">{{ i.numero_attestation }}</div>
+        {% else %}<span class="muted">—</span>{% endif %}
+        <div class="actions" style="margin-top:4px">
+          <a class="btn btn-sm" href="{% url 'espace:attestation_pdf' i.pk %}" target="_blank">{% if i.attestation_validee_le %}PDF{% else %}Aperçu{% endif %}</a>
+          {% if i.statut == 'confirmee' %}
+          <form class="inline-form" method="post" action="{% url 'espace:attestation_valider' i.pk %}" onsubmit="return confirm('{% if i.attestation_envoyee_le %}Renvoyer{% else %}Valider et envoyer{% endif %} une attestation à {{ i.nom_complet|escapejs }} ({{ i.email|escapejs }}) ?')">{% csrf_token %}
+            <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+            <button class="btn btn-sm {% if not i.attestation_validee_le %}btn-primary{% endif %}">{% if i.attestation_envoyee_le %}Renvoyer{% else %}Valider et envoyer{% endif %}</button>
+          </form>
+          {% endif %}
+        </div>
+      </td>
       <td><a class="btn btn-sm" href="{% url 'espace:inscription_modifier' i.pk %}">Détail</a></td>
     </tr>
-    {% if i.message %}<tr><td colspan="6" class="petit muted" style="padding-top:0">« {{ i.message|truncatechars:220 }} »</td></tr>{% endif %}
+    {% if i.message %}<tr><td colspan="7" class="petit muted" style="padding-top:0">« {{ i.message|truncatechars:220 }} »</td></tr>{% endif %}
     {% endfor %}
   </table>
   {% else %}<div class="vide">Aucune inscription{% if statut %} avec ce statut{% endif %}.</div>{% endif %}
